@@ -1,0 +1,6 @@
+import { defineConfig } from "vitest/config";
+import tailwind from "@tailwindcss/vite";
+export default defineConfig({
+  plugins: [tailwind()],
+  test: { include: ["src/**/*.test.ts"] },
+});

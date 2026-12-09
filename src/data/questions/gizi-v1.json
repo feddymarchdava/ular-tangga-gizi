@@ -1,0 +1,1506 @@
+{
+  "version": "2.0.0",
+  "sourceReference": "https://www.kemkes.go.id/app_asset/file_content_download/17333044606750208cdb7664.96227406.pdf#page=37",
+  "questions": [
+    {
+      "id": "gizi-pdf-001",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD",
+      "question": "Makanan bergizi memiliki tiga fungsi utama bagi tubuh, yaitu sebagai zat tenaga, zat pembangun, dan ...",
+      "options": [
+        "Zat pengatur tubuh",
+        "Zat pewarna tubuh",
+        "Zat pemanis tubuh"
+      ],
+      "correctIndex": 0,
+      "explanation": "Zat tenaga (karbohidrat/lemak), zat pembangun (protein), dan zat pengatur (vitamin/mineral) bekerja saling melengkapi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 1"
+    },
+    {
+      "id": "gizi-pdf-002",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD",
+      "question": "Kelompok makanan yang paling berperan sebagai zat pengatur agar tubuh tidak mudah sakit adalah ...",
+      "options": [
+        "Sayur dan buah-buahan",
+        "Kerupuk dan gorengan",
+        "Permen dan cokelat"
+      ],
+      "correctIndex": 0,
+      "explanation": "Sayur dan buah kaya vitamin, mineral, dan serat yang menjaga daya tahan tubuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 2"
+    },
+    {
+      "id": "gizi-pdf-003",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD",
+      "question": "Apa arti makan makanan bergizi seimbang setiap hari?",
+      "options": [
+        "Makan beragam jenis makanan sesuai kebutuhan tubuh",
+        "Hanya makan makanan yang mahal",
+        "Makan satu jenis makanan saja sampai kenyang"
+      ],
+      "correctIndex": 0,
+      "explanation": "Tidak ada satu makanan pun yang mengandung semua zat gizi lengkap, sehingga kita perlu makan beragam.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 3"
+    },
+    {
+      "id": "gizi-pdf-004",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD",
+      "question": "Dalam satu porsi makan utama yang sehat, sebaiknya ada makanan pokok, lauk-pauk, serta ...",
+      "options": [
+        "Sayur dan buah segar",
+        "Saus pedas berlebihan",
+        "Minuman bersoda dingin"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kombinasi makanan pokok, lauk, sayur, dan buah memenuhi kebutuhan gizi harian secara utuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 4"
+    },
+    {
+      "id": "gizi-pdf-005",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD",
+      "question": "Mengapa kita tidak dianjurkan hanya makan nasi dan kerupuk saja setiap hari?",
+      "options": [
+        "Karena nasi tidak mengandung energi",
+        "Karena kurang protein, vitamin, dan mineral untuk tumbuh kembang",
+        "Karena kerupuk terlalu banyak vitamin"
+      ],
+      "correctIndex": 1,
+      "explanation": "Nasi dan kerupuk didominasi karbohidrat serta minyak sehingga tubuh kekurangan zat pembangun dan pengatur.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 5"
+    },
+    {
+      "id": "gizi-pdf-006",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa kita dianjurkan mengonsumsi berbagai warna sayur dan buah?",
+      "options": [
+        "Supaya rasa makanan selalu manis",
+        "Agar piring terlihat penuh saja",
+        "Karena tiap warna mengandung vitamin dan antioksidan berbeda"
+      ],
+      "correctIndex": 2,
+      "explanation": "Pigmen alami pada sayur dan buah memberi manfaat zat gizi mikro yang saling melengkapi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 6"
+    },
+    {
+      "id": "gizi-pdf-007",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD-SMP",
+      "question": "Zat gizi makro yang dibutuhkan tubuh dalam jumlah lebih besar terdiri dari ...",
+      "options": [
+        "Garam, pewarna, dan pengawet",
+        "Karbohidrat, protein, dan lemak",
+        "Air hujan dan udara"
+      ],
+      "correctIndex": 1,
+      "explanation": "Karbohidrat, protein, dan lemak merupakan sumber energi dan bahan pembangun utama.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 7"
+    },
+    {
+      "id": "gizi-pdf-008",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SD-SMP",
+      "question": "Vitamin dan mineral termasuk kelompok zat gizi apa?",
+      "options": [
+        "Zat pemanis buatan",
+        "Zat gizi mikro",
+        "Zat pewarna alami"
+      ],
+      "correctIndex": 1,
+      "explanation": "Meski dibutuhkan dalam jumlah kecil, vitamin dan mineral sangat penting bagi metabolisme dan imunitas.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 8"
+    },
+    {
+      "id": "gizi-pdf-009",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SMP-SMA",
+      "question": "Apa manfaat utama memantau berat badan secara teratur bagi anak dan remaja?",
+      "options": [
+        "Mengetahui apakah asupan makanan dan aktivitas fisik sudah seimbang",
+        "Untuk membandingkan diri dengan teman",
+        "Agar bisa melewatkan makan malam"
+      ],
+      "correctIndex": 0,
+      "explanation": "Pemantauan rutin membantu mendeteksi risiko kurang gizi maupun gizi lebih sejak dini.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 9"
+    },
+    {
+      "id": "gizi-pdf-010",
+      "category": "gizi_seimbang",
+      "illustrationKey": "isi_piringku",
+      "ageGroup": "SMP-SMA",
+      "question": "Pola makan yang tidak seimbang dalam jangka panjang dapat meningkatkan risiko ...",
+      "options": [
+        "Daya ingat meningkat drastis",
+        "Tinggi badan bertambah terlalu cepat",
+        "Masalah kurang gizi atau kelebihan berat badan"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ketidakseimbangan asupan dan kebutuhan energi berdampak langsung pada status gizi dan kesehatan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 10"
+    },
+    {
+      "id": "gizi-pdf-011",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD",
+      "question": "Apa fungsi utama karbohidrat bagi tubuh kita?",
+      "options": [
+        "Menggantikan air minum",
+        "Memberi tenaga untuk bermain dan belajar",
+        "Membuat rambut menjadi lurus"
+      ],
+      "correctIndex": 1,
+      "explanation": "Karbohidrat adalah sumber energi utama bagi otak dan otot.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 11"
+    },
+    {
+      "id": "gizi-pdf-012",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD",
+      "question": "Selain nasi putih, manakah contoh makanan pokok sumber karbohidrat lokal?",
+      "options": [
+        "Minyak goreng",
+        "Garam dapur dan cuka",
+        "Jagung, ubi, dan singkong"
+      ],
+      "correctIndex": 2,
+      "explanation": "Indonesia kaya pangan pokok lokal seperti jagung, ubi, singkong, sagu, dan kentang.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 12"
+    },
+    {
+      "id": "gizi-pdf-013",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD",
+      "question": "Bagian tubuh mana yang sangat bergantung pada glukosa dari karbohidrat agar tetap fokus?",
+      "options": [
+        "Otak",
+        "Ujung rambut",
+        "Kuku jari"
+      ],
+      "correctIndex": 0,
+      "explanation": "Otak menggunakan glukosa sebagai bahan bakar utama untuk berpikir dan berkonsentrasi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 13"
+    },
+    {
+      "id": "gizi-pdf-014",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD",
+      "question": "Jika kita kurang mengonsumsi makanan sumber energi, tubuh biasanya akan terasa ...",
+      "options": [
+        "Lemas dan sulit fokus",
+        "Sangat bersemangat",
+        "Lebih kebal terhadap dingin"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kekurangan asupan energi membuat tubuh cepat lelah saat beraktivitas.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 14"
+    },
+    {
+      "id": "gizi-pdf-015",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD-SMP",
+      "question": "Manakah contoh sumber karbohidrat kompleks yang juga kaya serat?",
+      "options": [
+        "Permen gula dan sirup",
+        "Es teh manis kemasan",
+        "Nasi merah, oat, dan roti gandum utuh"
+      ],
+      "correctIndex": 2,
+      "explanation": "Karbohidrat kompleks dicerna lebih lambat sehingga kenyang lebih tahan lama.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 15"
+    },
+    {
+      "id": "gizi-pdf-016",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa nasi merah atau jagung membuat rasa kenyang lebih lama dibanding gula pasir?",
+      "options": [
+        "Karena warnanya lebih gelap saja",
+        "Karena mengandung lebih banyak serat",
+        "Karena rasanya lebih asin"
+      ],
+      "correctIndex": 1,
+      "explanation": "Serat memperlambat penyerapan gula sehingga energi dilepaskan secara bertahap.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 16"
+    },
+    {
+      "id": "gizi-pdf-017",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SD-SMP",
+      "question": "Apakah mi instan yang dimakan bersama nasi putih sudah termasuk porsi seimbang?",
+      "options": [
+        "Sudah, selama kuahnya banyak",
+        "Belum, karena keduanya dominan karbohidrat tanpa cukup protein dan sayur",
+        "Sudah, karena porsinya besar"
+      ],
+      "correctIndex": 1,
+      "explanation": "Menggabungkan dua karbohidrat tanpa lauk dan sayur membuat gizi tidak seimbang.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 17"
+    },
+    {
+      "id": "gizi-pdf-018",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SMP-SMA",
+      "question": "Perbedaan utama antara karbohidrat sederhana (gula tambahan) dan karbohidrat kompleks adalah ...",
+      "options": [
+        "Karbohidrat sederhana cepat menaikkan gula darah lalu cepat lapar lagi",
+        "Karbohidrat kompleks tidak menghasilkan energi",
+        "Karbohidrat sederhana selalu tinggi serat"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gula sederhana diserap cepat sehingga lonjakan energinya singkat.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 18"
+    },
+    {
+      "id": "gizi-pdf-019",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SMP-SMA",
+      "question": "Kapan tubuh biasanya membutuhkan asupan karbohidrat sedikit lebih banyak?",
+      "options": [
+        "Saat duduk bermain ponsel sepanjang hari",
+        "Saat menjalani aktivitas fisik atau olahraga yang intens",
+        "Saat sedang tidur siang"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kebutuhan energi meningkat sebanding dengan tingkat aktivitas fisik harian.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 19"
+    },
+    {
+      "id": "gizi-pdf-020",
+      "category": "karbohidrat",
+      "illustrationKey": "makanan_pokok",
+      "ageGroup": "SMP-SMA",
+      "question": "Mengonsumsi karbohidrat berlebih jauh di atas kebutuhan energi harian akan disimpan tubuh dalam bentuk ...",
+      "options": [
+        "Cadangan lemak",
+        "Mineral kalsium",
+        "Vitamin C murni"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kelebihan kalori yang tidak terpakai akan disimpan sebagai jaringan lemak.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 20"
+    },
+    {
+      "id": "gizi-pdf-021",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD",
+      "question": "Apa fungsi utama protein bagi anak-anak dan remaja?",
+      "options": [
+        "Membantu pertumbuhan tubuh dan memperbaiki sel",
+        "Menggantikan kebutuhan tidur",
+        "Membuat makanan terasa manis"
+      ],
+      "correctIndex": 0,
+      "explanation": "Protein berperan sebagai zat pembangun otot, tulang, kulit, dan organ tubuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 21"
+    },
+    {
+      "id": "gizi-pdf-022",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD",
+      "question": "Manakah yang termasuk contoh lauk sumber protein hewani?",
+      "options": [
+        "Teh manis dan sirup",
+        "Ikan, telur, dan daging ayam",
+        "Keripik kentang dan permen"
+      ],
+      "correctIndex": 1,
+      "explanation": "Protein hewani berasal dari hewan dan memiliki asam amino esensial yang lengkap.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 22"
+    },
+    {
+      "id": "gizi-pdf-023",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD",
+      "question": "Manakah yang termasuk contoh lauk sumber protein nabati?",
+      "options": [
+        "Es krim dan cokelat",
+        "Mentega dan gula pasir",
+        "Tempe, tahu, dan kacang-kacangan"
+      ],
+      "correctIndex": 2,
+      "explanation": "Tempe dan tahu berbahan kedelai yang kaya protein nabati dan mudah dijangkau.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 23"
+    },
+    {
+      "id": "gizi-pdf-024",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD",
+      "question": "Mengapa telur sering disebut sebagai lauk bergizi yang praktis?",
+      "options": [
+        "Karena kulitnya keras",
+        "Mengandung protein berkualitas tinggi serta vitamin dan mineral",
+        "Karena tidak perlu dimasak"
+      ],
+      "correctIndex": 1,
+      "explanation": "Telur menyediakan protein lengkap, kolin, dan vitamin yang baik untuk tumbuh kembang.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 24"
+    },
+    {
+      "id": "gizi-pdf-025",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD-SMP",
+      "question": "Ikan laut lokal seperti ikan kembung sangat baik untuk perkembangan otak karena kaya akan ...",
+      "options": [
+        "Gula tambahan",
+        "Pewarna makanan",
+        "Protein dan asam lemak Omega-3"
+      ],
+      "correctIndex": 2,
+      "explanation": "Ikan kembung memiliki kandungan Omega-3 tinggi yang mendukung fungsi otak.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 25"
+    },
+    {
+      "id": "gizi-pdf-026",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa mengombinasikan protein hewani dan nabati dalam satu hari sangat dianjurkan?",
+      "options": [
+        "Saling melengkapi asam amino serta menambah variasi serat dan mineral",
+        "Karena protein nabati tidak mengandung gizi",
+        "Agar piring terlihat lebih penuh"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kombinasi keduanya memberi keseimbangan asam amino sekaligus rendah lemak jenuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 26"
+    },
+    {
+      "id": "gizi-pdf-027",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SD-SMP",
+      "question": "Kacang hijau, kacang merah, dan edamame merupakan sumber protein nabati yang juga kaya akan ...",
+      "options": [
+        "Lemak trans",
+        "Gula kristal murni",
+        "Serat dan zat besi"
+      ],
+      "correctIndex": 2,
+      "explanation": "Kacang-kacangan menyumbang protein, serat pangan, folat, dan mineral.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 27"
+    },
+    {
+      "id": "gizi-pdf-028",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SMP-SMA",
+      "question": "Apa akibat jangka panjang jika anak dan remaja terus-menerus kekurangan asupan protein?",
+      "options": [
+        "Pertumbuhan terhambat dan daya tahan tubuh menurun",
+        "Energi meningkat terus-menerus",
+        "Otot menjadi semakin besar"
+      ],
+      "correctIndex": 0,
+      "explanation": "Protein diperlukan untuk pembentukan antibodi, enzim, dan jaringan tubuh baru.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 28"
+    },
+    {
+      "id": "gizi-pdf-029",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SMP-SMA",
+      "question": "Cara mengolah lauk berprotein agar gizinya tetap terjaga tanpa lemak berlebih adalah ...",
+      "options": [
+        "Digoreng berulang kali dengan minyak hitam",
+        "Dikukus, direbus, dipanggang, atau ditumis sedikit minyak",
+        "Direndam garam sangat banyak"
+      ],
+      "correctIndex": 1,
+      "explanation": "Pengolahan minim minyak menjaga kualitas protein dan menekan lemak jenuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 29"
+    },
+    {
+      "id": "gizi-pdf-030",
+      "category": "protein",
+      "illustrationKey": "lauk",
+      "ageGroup": "SMP-SMA",
+      "question": "Pada masa pubertas, kebutuhan protein remaja meningkat karena ...",
+      "options": [
+        "Terjadi percepatan pertumbuhan tinggi badan dan massa otot",
+        "Remaja tidak lagi butuh karbohidrat",
+        "Remaja lebih jarang bergerak"
+      ],
+      "correctIndex": 0,
+      "explanation": "Lonjakan pertumbuhan (growth spurt) memerlukan pasokan zat pembangun yang memadai.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 30"
+    },
+    {
+      "id": "gizi-pdf-031",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD",
+      "question": "Sayuran berwarna oranye seperti wortel banyak mengandung Vitamin A yang baik untuk kesehatan ...",
+      "options": [
+        "Mata",
+        "Sepatu",
+        "Kuku"
+      ],
+      "correctIndex": 0,
+      "explanation": "Beta-karoten pada wortel diubah tubuh menjadi Vitamin A untuk penglihatan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 31"
+    },
+    {
+      "id": "gizi-pdf-032",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD",
+      "question": "Buah jeruk, jambu biji, dan pepaya kaya akan Vitamin C yang membantu menjaga ...",
+      "options": [
+        "Daya tahan tubuh",
+        "Berat tas sekolah",
+        "Warna pakaian"
+      ],
+      "correctIndex": 0,
+      "explanation": "Vitamin C mendukung sistem imun dan membantu penyerapan zat besi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 32"
+    },
+    {
+      "id": "gizi-pdf-033",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD",
+      "question": "Zat apa pada sayur dan buah yang membantu pencernaan lancar dan mencegah sembelit?",
+      "options": [
+        "Serat pangan",
+        "Minyak tanah",
+        "Garam meja"
+      ],
+      "correctIndex": 0,
+      "explanation": "Serat membantu pergerakan usus sehingga buang air besar lebih teratur.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 33"
+    },
+    {
+      "id": "gizi-pdf-034",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD",
+      "question": "Kalsium yang banyak terdapat pada susu, ikan teri, dan brokoli bermanfaat untuk menguatkan ...",
+      "options": [
+        "Rambut saja",
+        "Tulang dan gigi",
+        "Baju olahraga"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kalsium adalah mineral utama pembentuk kepadatan tulang dan gigi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 34"
+    },
+    {
+      "id": "gizi-pdf-035",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD-SMP",
+      "question": "Vitamin D yang membantu penyerapan kalsium bisa didapat dari makanan dan bantuan ...",
+      "options": [
+        "Angin malam",
+        "Lampu layar ponsel",
+        "Sinar matahari pagi"
+      ],
+      "correctIndex": 2,
+      "explanation": "Paparan sinar matahari pagi membantu kulit memproduksi Vitamin D alami.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 35"
+    },
+    {
+      "id": "gizi-pdf-036",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD-SMP",
+      "question": "Sayuran hijau gelap seperti bayam dan daun kelor banyak mengandung mineral apa?",
+      "options": [
+        "Kafein",
+        "Gula rafinasi",
+        "Zat besi dan folat"
+      ],
+      "correctIndex": 2,
+      "explanation": "Zat besi berperan dalam pembentukan sel darah merah pembawa oksigen.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 36"
+    },
+    {
+      "id": "gizi-pdf-037",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SD-SMP",
+      "question": "Buah pisang dikenal mengandung kalium yang bermanfaat bagi ...",
+      "options": [
+        "Membuat tubuh cepat dehidrasi",
+        "Fungsi otot dan menjaga tekanan darah tetap sehat",
+        "Menggantikan air putih"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kalium membantu kerja otot dan keseimbangan cairan tubuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 37"
+    },
+    {
+      "id": "gizi-pdf-038",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SMP-SMA",
+      "question": "Mengapa mengonsumsi buah potong utuh lebih dianjurkan daripada jus buah bergula tambahan?",
+      "options": [
+        "Jus buah tidak mengandung air",
+        "Buah utuh selalu lebih mahal",
+        "Buah utuh mempertahankan serat alami dan tanpa tambahan gula berlebih"
+      ],
+      "correctIndex": 2,
+      "explanation": "Serat pada buah utuh menjaga rasa kenyang dan kestabilan gula darah.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 38"
+    },
+    {
+      "id": "gizi-pdf-039",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SMP-SMA",
+      "question": "Agar vitamin yang larut air (seperti Vitamin C) pada sayuran tidak banyak hilang saat dimasak, sebaiknya ...",
+      "options": [
+        "Direbus berjam-jam sampai hancur",
+        "Digoreng hingga gosong",
+        "Dimasak sebentar dengan api sedang atau dikukus"
+      ],
+      "correctIndex": 2,
+      "explanation": "Pemanasan terlalu lama merusak sebagian vitamin larut air.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 39"
+    },
+    {
+      "id": "gizi-pdf-040",
+      "category": "sayur_buah",
+      "illustrationKey": "sayur",
+      "ageGroup": "SMP-SMA",
+      "question": "Apa manfaat utama antioksidan alami yang terkandung pada buah beri, tomat, dan sayur berwarna cerah?",
+      "options": [
+        "Menggantikan kebutuhan protein harian",
+        "Membantu melindungi sel tubuh dari kerusakan radikal bebas",
+        "Menambah kadar garam dalam darah"
+      ],
+      "correctIndex": 1,
+      "explanation": "Antioksidan berperan menjaga kesehatan sel dan imunitas jangka panjang.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 40"
+    },
+    {
+      "id": "gizi-pdf-041",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD",
+      "question": "Berapa anjuran umum minum air putih per hari agar tubuh tetap terhidrasi?",
+      "options": [
+        "Hanya saat makan pedas",
+        "1 gelas sehari saja",
+        "Sekitar 8 gelas sehari"
+      ],
+      "correctIndex": 2,
+      "explanation": "Sekitar 8 gelas (sekitar 2 liter) membantu menjaga keseimbangan cairan tubuh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 41"
+    },
+    {
+      "id": "gizi-pdf-042",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD",
+      "question": "Minuman apa yang paling sehat untuk melepas dahaga setelah bermain atau olahraga?",
+      "options": [
+        "Sirup kental",
+        "Air putih bersih dan matang",
+        "Minuman bersoda manis"
+      ],
+      "correctIndex": 1,
+      "explanation": "Air putih menggantikan cairan tubuh tanpa tambahan gula atau kalori berlebih.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 42"
+    },
+    {
+      "id": "gizi-pdf-043",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD",
+      "question": "Salah satu tanda awal tubuh mulai kekurangan cairan (dehidrasi ringan) adalah ...",
+      "options": [
+        "Tubuh terasa sangat segar",
+        "Nafsu belajar meningkat tajam",
+        "Merasa haus, bibir kering, dan cepat lelah"
+      ],
+      "correctIndex": 2,
+      "explanation": "Rasa haus dan kelelahan ringan adalah sinyal tubuh memerlukan cairan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 43"
+    },
+    {
+      "id": "gizi-pdf-044",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD",
+      "question": "Mengapa kita perlu membawa botol minum (tumbler) sendiri ke sekolah?",
+      "options": [
+        "Supaya tas terasa lebih berat",
+        "Untuk diisi minuman bersoda",
+        "Memudahkan minum air putih rutin dan mengurangi sampah plastik"
+      ],
+      "correctIndex": 2,
+      "explanation": "Membawa botol minum mendorong kebiasaan minum air putih secara teratur.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 44"
+    },
+    {
+      "id": "gizi-pdf-045",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD-SMP",
+      "question": "Cara sederhana mengecek apakah tubuh kita cukup minum air putih adalah melihat warna urine yang idealnya ...",
+      "options": [
+        "Selalu berwarna merah",
+        "Kuning muda jernih",
+        "Kuning pekat atau kecokelatan"
+      ],
+      "correctIndex": 1,
+      "explanation": "Urine kuning pucat jernih umumnya menandakan status hidrasi yang baik.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 45"
+    },
+    {
+      "id": "gizi-pdf-046",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD-SMP",
+      "question": "Apa peran air putih terhadap konsentrasi belajar di kelas?",
+      "options": [
+        "Membuat cepat mengantuk",
+        "Menjaga aliran darah dan fungsi otak tetap optimal",
+        "Menggantikan fungsi sarapan"
+      ],
+      "correctIndex": 1,
+      "explanation": "Dehidrasi ringan saja dapat menurunkan daya ingat jangka pendek dan fokus.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 46"
+    },
+    {
+      "id": "gizi-pdf-047",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SD-SMP",
+      "question": "Kapan tubuh membutuhkan asupan air putih lebih banyak dari biasanya?",
+      "options": [
+        "Saat cuaca dingin sambil tidur",
+        "Hanya saat malam hari",
+        "Saat cuaca panas, banyak berkeringat, atau berolahraga"
+      ],
+      "correctIndex": 2,
+      "explanation": "Cairan yang keluar lewat keringat harus segera diganti agar tidak dehidrasi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 47"
+    },
+    {
+      "id": "gizi-pdf-048",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SMP-SMA",
+      "question": "Mengapa minuman manis kemasan tidak ideal dijadikan pengganti air putih harian?",
+      "options": [
+        "Karena rasanya terlalu tawar",
+        "Kandungan gula tambahannya tinggi sehingga berisiko memicu kelebihan kalori",
+        "Karena tidak mengandung air sama sekali"
+      ],
+      "correctIndex": 1,
+      "explanation": "Konsumsi rutin minuman berpemanis meningkatkan risiko obesitas dan gangguan metabolik.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 48"
+    },
+    {
+      "id": "gizi-pdf-049",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SMP-SMA",
+      "question": "Selain dari minuman, cairan tubuh juga bisa dibantu oleh makanan berkadar air tinggi seperti ...",
+      "options": [
+        "Semangka, mentimun, jeruk, dan sup sayur",
+        "Keripik kering dan biskuit asin",
+        "Permen keras"
+      ],
+      "correctIndex": 0,
+      "explanation": "Buah dan sayur segar menyumbang cairan sekaligus elektrolit alami.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 49"
+    },
+    {
+      "id": "gizi-pdf-050",
+      "category": "hidrasi",
+      "illustrationKey": "air",
+      "ageGroup": "SMP-SMA",
+      "question": "Apa kebiasaan minum yang paling tepat sepanjang hari?",
+      "options": [
+        "Minum 8 gelas sekaligus sebelum tidur",
+        "Menahan haus sampai pulang sekolah",
+        "Minum sedikit demi sedikit secara teratur tanpa menunggu sangat haus"
+      ],
+      "correctIndex": 2,
+      "explanation": "Asupan cairan bertahap lebih nyaman diserap tubuh dan mencegah dehidrasi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 50"
+    },
+    {
+      "id": "gizi-pdf-051",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD",
+      "question": "Mengapa sarapan pagi sangat penting sebelum berangkat ke sekolah?",
+      "options": [
+        "Agar cepat mengantuk di kelas",
+        "Mengisi kembali energi setelah tidur malam agar fokus belajar",
+        "Supaya boleh tidak makan siang"
+      ],
+      "correctIndex": 1,
+      "explanation": "Setelah berpuasa semalaman saat tidur, tubuh memerlukan energi baru di pagi hari.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 51"
+    },
+    {
+      "id": "gizi-pdf-052",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD",
+      "question": "Manakah contoh menu sarapan yang bergizi seimbang?",
+      "options": [
+        "Nasi, telur dadar, tumis bayam, dan air putih",
+        "Permen dan minuman soda",
+        "Kerupuk saja tanpa lauk"
+      ],
+      "correctIndex": 0,
+      "explanation": "Menu tersebut memadukan karbohidrat, protein, sayur, dan cairan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 52"
+    },
+    {
+      "id": "gizi-pdf-053",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD",
+      "question": "Apa yang sering terjadi jika siswa melewatkan sarapan sebelum pelajaran dimulai?",
+      "options": [
+        "Perut keroncongan, lemas, dan sulit berkonsentrasi",
+        "Nilai ujian otomatis naik",
+        "Tubuh menjadi lebih kuat"
+      ],
+      "correctIndex": 0,
+      "explanation": "Kadar gula darah yang rendah di pagi hari menurunkan fokus dan suasana hati.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 53"
+    },
+    {
+      "id": "gizi-pdf-054",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD",
+      "question": "Jika waktu pagi terbatas, pilihan sarapan cepat yang tetap sehat adalah ...",
+      "options": [
+        "Keripik rasa pedas kemasan",
+        "Roti gandum isi telur dan potongan buah",
+        "Minuman serbuk manis saja"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kombinasi roti gandum, telur, dan buah cepat disiapkan namun tetap bergizi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 54"
+    },
+    {
+      "id": "gizi-pdf-055",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD-SMP",
+      "question": "Waktu ideal untuk sarapan umumnya adalah ...",
+      "options": [
+        "Pukul 13.00 siang",
+        "Menjelang tidur malam",
+        "Sebelum memulai aktivitas pagi (sekitar 1–2 jam setelah bangun)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Sarapan di awal hari membantu menjaga metabolisme dan energi sejak jam pertama.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 55"
+    },
+    {
+      "id": "gizi-pdf-056",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa sarapan yang hanya terdiri dari makanan sangat manis (misal donat gula saja) kurang ideal?",
+      "options": [
+        "Energi cepat naik lalu cepat turun sehingga cepat lapar kembali",
+        "Karena terlalu banyak mengandung protein",
+        "Karena terlalu tinggi serat"
+      ],
+      "correctIndex": 0,
+      "explanation": "Tanpa protein dan serat, gula sederhana tidak memberi rasa kenyang yang stabil.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 56"
+    },
+    {
+      "id": "gizi-pdf-057",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SD-SMP",
+      "question": "Menambahkan protein seperti telur, tahu, tempe, atau susu saat sarapan bermanfaat untuk ...",
+      "options": [
+        "Mengurangi asupan cairan",
+        "Membuat perut langsung lapar",
+        "Menjaga rasa kenyang lebih lama dan mendukung konsentrasi"
+      ],
+      "correctIndex": 2,
+      "explanation": "Protein memperlambat pengosongan lambung sehingga energi bertahan sampai jam istirahat.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 57"
+    },
+    {
+      "id": "gizi-pdf-058",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SMP-SMA",
+      "question": "Kebiasaan sering melewatkan sarapan pada remaja sering memicu perilaku ...",
+      "options": [
+        "Pola makan menjadi jauh lebih teratur",
+        "Konsumsi sayur meningkat drastis",
+        "Makan berlebihan atau memilih jajanan tinggi gula/lemak saat siang"
+      ],
+      "correctIndex": 2,
+      "explanation": "Rasa lapar ekstrem di siang hari mendorong pilihan makanan yang kurang terkontrol.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 58"
+    },
+    {
+      "id": "gizi-pdf-059",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SMP-SMA",
+      "question": "Agar tidak terlambat sarapan di pagi hari, langkah persiapan praktis yang bisa dilakukan malam sebelumnya adalah ...",
+      "options": [
+        "Begadang sampai subuh",
+        "Merencanakan menu sederhana dan tidur tepat waktu agar bangun lebih awal",
+        "Melewatkan sarapan setiap hari Senin–Jumat"
+      ],
+      "correctIndex": 1,
+      "explanation": "Manajemen waktu tidur dan persiapan ringan membuat sarapan rutin jauh lebih mudah.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 59"
+    },
+    {
+      "id": "gizi-pdf-060",
+      "category": "sarapan",
+      "illustrationKey": "sarapan",
+      "ageGroup": "SMP-SMA",
+      "question": "Membawa bekal dari rumah selain sarapan bermanfaat bagi pelajar karena ...",
+      "options": [
+        "Kebersihan, porsi, dan komposisi gizinya lebih terjamin",
+        "Tidak perlu minum air putih",
+        "Bisa makan sepanjang jam pelajaran"
+      ],
+      "correctIndex": 0,
+      "explanation": "Bekal rumahan memudahkan pengendalian kualitas bahan, minyak, dan gula.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 60"
+    },
+    {
+      "id": "gizi-pdf-061",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD",
+      "question": "Manakah contoh jajanan sekolah yang lebih sehat dan bergizi?",
+      "options": [
+        "Minuman serbuk berpewarna terang",
+        "Sosis bakar dengan saus pewarna mencolok",
+        "Buah potong segar, kacang rebus, atau roti isi telur"
+      ],
+      "correctIndex": 2,
+      "explanation": "Jajanan berbahan segar memberi zat gizi nyata tanpa bahan tambahan berlebih.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 61"
+    },
+    {
+      "id": "gizi-pdf-062",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD",
+      "question": "Ciri jajanan yang sebaiknya dihindari saat membeli di luar sekolah adalah ...",
+      "options": [
+        "Dijual dalam kondisi segar dan hangat",
+        "Disimpan dalam wadah tertutup bersih",
+        "Berwarna sangat mencolok, terbuka dihinggapi lalat, atau berbau tengik"
+      ],
+      "correctIndex": 2,
+      "explanation": "Warna terlalu mencolok dan penyimpanan terbuka berisiko mengandung bahan berbahaya atau kuman.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 62"
+    },
+    {
+      "id": "gizi-pdf-063",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD",
+      "question": "Apa akibat jika terlalu sering makan permen dan minuman manis tanpa rajin menyikat gigi?",
+      "options": [
+        "Tulang menjadi lebih panjang",
+        "Gigi mudah berlubang",
+        "Gigi menjadi lebih putih mengilap"
+      ],
+      "correctIndex": 1,
+      "explanation": "Gula menjadi makanan bakteri di mulut yang menghasilkan asam perusak email gigi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 63"
+    },
+    {
+      "id": "gizi-pdf-064",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Menurut anjuran Kemenkes (G4-G1-L5), batas maksimal konsumsi GULA tambahan per orang per hari adalah ...",
+      "options": [
+        "4 sendok makan (50 gram)",
+        "20 sendok makan",
+        "1 gelas penuh"
+      ],
+      "correctIndex": 0,
+      "explanation": "Anjuran G4 berarti maksimal 4 sendok makan gula per hari.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 64"
+    },
+    {
+      "id": "gizi-pdf-065",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Dalam pesan G4-G1-L5 Kemenkes, batas maksimal konsumsi GARAM per orang per hari adalah ...",
+      "options": [
+        "5 sendok makan",
+        "10 sendok teh",
+        "1 sendok teh (5 gram)"
+      ],
+      "correctIndex": 2,
+      "explanation": "Asupan natrium berlebih dalam jangka panjang meningkatkan risiko tekanan darah tinggi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 65"
+    },
+    {
+      "id": "gizi-pdf-066",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Dalam pesan G4-G1-L5 Kemenkes, batas maksimal konsumsi LEMAK/MINYAK per orang per hari adalah ...",
+      "options": [
+        "5 sendok makan (67 gram)",
+        "1 liter",
+        "15 sendok makan"
+      ],
+      "correctIndex": 0,
+      "explanation": "Membatasi minyak goreng membantu mencegah penumpukan lemak jenuh berlebih.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 66"
+    },
+    {
+      "id": "gizi-pdf-067",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa gorengan yang dimasak dengan minyak dipakai berulang kali hingga hitam kurang baik bagi kesehatan?",
+      "options": [
+        "Minyak rusak mengandung lemak trans dan senyawa radikal bebas",
+        "Kandungan vitaminnya meningkat",
+        "Rasanya menjadi terlalu tawar"
+      ],
+      "correctIndex": 0,
+      "explanation": "Pemanasan minyak berulang kali merusak struktur lemak dan berbahaya bagi pembuluh darah.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 67"
+    },
+    {
+      "id": "gizi-pdf-068",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Camilan kemasan rasa gurih (seperti keripik berbumbu kuat) umumnya perlu dibatasi karena tinggi akan ...",
+      "options": [
+        "Natrium (garam) dan lemak jenuh",
+        "Serat pangan alami",
+        "Vitamin C murni"
+      ],
+      "correctIndex": 0,
+      "explanation": "Satu bungkus camilan asin bisa menyumbang porsi besar dari batas garam harian.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 68"
+    },
+    {
+      "id": "gizi-pdf-069",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Contoh lemak sehat (lemak tak jenuh) yang justru bermanfaat dalam jumlah wajar terdapat pada ...",
+      "options": [
+        "Gula aren cair",
+        "Minyak jelantah bekas gorengan",
+        "Alpukat, kacang-kacangan, dan ikan berlemak"
+      ],
+      "correctIndex": 2,
+      "explanation": "Lemak tak jenuh mendukung kesehatan jantung dan penyerapan vitamin A, D, E, K.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 69"
+    },
+    {
+      "id": "gizi-pdf-070",
+      "category": "jajanan",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Strategi sederhana untuk mengurangi konsumsi gula harian bagi remaja adalah ...",
+      "options": [
+        "Mengganti minuman manis kekinian dengan air putih atau infused water buah",
+        "Menambah gula di setiap minuman",
+        "Tidak makan nasi sama sekali"
+      ],
+      "correctIndex": 0,
+      "explanation": "Minuman berpemanis sering menjadi penyumbang gula tambahan terbesar tanpa disadari.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 70"
+    },
+    {
+      "id": "gizi-pdf-071",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD",
+      "question": "Kebiasaan wajib yang harus dilakukan sebelum makan dan setelah dari toilet adalah ...",
+      "options": [
+        "Langsung mengambil makanan dengan cepat",
+        "Mengelap tangan di baju",
+        "Mencuci tangan pakai sabun dan air mengalir"
+      ],
+      "correctIndex": 2,
+      "explanation": "Sabun dan air mengalir efektif menghilangkan kuman penyebab diare dan infeksi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 71"
+    },
+    {
+      "id": "gizi-pdf-072",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD",
+      "question": "Berapa lama waktu ideal menggosok tangan dengan sabun saat mencuci tangan?",
+      "options": [
+        "Tidak perlu pakai sabun",
+        "Minimal 20 detik meliputi telapak, punggung, sela jari, dan kuku",
+        "1 detik cukup dibilas air"
+      ],
+      "correctIndex": 1,
+      "explanation": "Menggosok minimal 20 detik memastikan kuman terangkat menyeluruh.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 72"
+    },
+    {
+      "id": "gizi-pdf-073",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD",
+      "question": "Apa yang harus dilakukan sebelum memakan buah seperti apel, jambu, atau anggur?",
+      "options": [
+        "Mencucinya bersih di bawah air mengalir",
+        "Direndam air sabun cuci piring",
+        "Langsung dimakan dari kantong belanja"
+      ],
+      "correctIndex": 0,
+      "explanation": "Air mengalir membantu membersihkan debu, kotoran, dan sisa pestisida di permukaan buah.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 73"
+    },
+    {
+      "id": "gizi-pdf-074",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD",
+      "question": "Mengapa makanan yang sudah matang sebaiknya disimpan dalam wadah tertutup atau tudung saji?",
+      "options": [
+        "Agar makanan cepat basi",
+        "Supaya warnanya berubah",
+        "Melindungi dari lalat, debu, dan serangga pembawa kuman"
+      ],
+      "correctIndex": 2,
+      "explanation": "Lalat dapat memindahkan bakteri dari tempat kotor langsung ke makanan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 74"
+    },
+    {
+      "id": "gizi-pdf-075",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD-SMP",
+      "question": "Tanda-tanda makanan sudah basi dan tidak layak dimakan adalah ...",
+      "options": [
+        "Baru saja dimasak di dapur",
+        "Berbau asam/busuk, berlendir, berubah warna, atau berjamur",
+        "Masih hangat dan aromanya segar"
+      ],
+      "correctIndex": 1,
+      "explanation": "Mengonsumsi makanan basi berisiko menyebabkan keracunan makanan dan sakit perut.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 75"
+    },
+    {
+      "id": "gizi-pdf-076",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD-SMP",
+      "question": "Sebelum membeli makanan atau minuman kemasan di warung, hal pertama yang wajib diperiksa adalah ...",
+      "options": [
+        "Harga paling mahal saja",
+        "Warna iklan di televisi",
+        "Tanggal kedaluwarsa dan kondisi kemasan masih utuh"
+      ],
+      "correctIndex": 2,
+      "explanation": "Kemasan penyok, menggembung, atau lewat tanggal kedaluwarsa menandakan produk tidak aman.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 76"
+    },
+    {
+      "id": "gizi-pdf-077",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa talenan untuk memotong daging mentah sebaiknya dipisahkan dari talenan buah siap makan?",
+      "options": [
+        "Mencegah kontaminasi silang bakteri mentah ke makanan siap santap",
+        "Agar buah terasa seperti daging",
+        "Supaya dapur penuh peralatan"
+      ],
+      "correctIndex": 0,
+      "explanation": "Bakteri pada bahan mentah bisa berpindah jika memakai alat potong yang sama tanpa dicuci bersih.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 77"
+    },
+    {
+      "id": "gizi-pdf-078",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SMP-SMA",
+      "question": "Suhu penyimpanan yang aman untuk makanan mudah rusak (seperti susu segar dan lauk matang sisa) adalah ...",
+      "options": [
+        "Di dalam lemari pendingin (kulkas) dalam wadah tertutup",
+        "Dibiarkan di meja terbuka seharian di cuaca panas",
+        "Ditaruh di bawah sinar matahari"
+      ],
+      "correctIndex": 0,
+      "explanation": "Suhu dingin memperlambat pertumbuhan bakteri pembusuk.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 78"
+    },
+    {
+      "id": "gizi-pdf-079",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SMP-SMA",
+      "question": "Apa fungsi cek KLIK (Kemasan, Label, Izin Edar, Kedaluwarsa) dari BPOM sebelum membeli pangan olahan?",
+      "options": [
+        "Mengetahui jumlah kalori teman",
+        "Memastikan produk aman, legal, dan layak dikonsumsi",
+        "Mempercepat proses memasak"
+      ],
+      "correctIndex": 1,
+      "explanation": "Prinsip Cek KLIK membantu konsumen muda menjadi pembeli yang cerdas dan aman.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 79"
+    },
+    {
+      "id": "gizi-pdf-080",
+      "category": "kebersihan",
+      "illustrationKey": "kebersihan",
+      "ageGroup": "SMP-SMA",
+      "question": "Mengapa air minum yang berasal dari sumur atau air keran mentah harus direbus hingga mendidih sebelum diminum?",
+      "options": [
+        "Agar air berubah menjadi manis",
+        "Untuk membunuh mikroorganisme patogen penyebab penyakit pencernaan",
+        "Untuk menambah kandungan garam"
+      ],
+      "correctIndex": 1,
+      "explanation": "Perebusan hingga mendidih memastikan air aman dari bakteri dan parasit berbahaya.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 80"
+    },
+    {
+      "id": "gizi-pdf-081",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Bagian pada kemasan makanan yang mencantumkan jumlah kalori, gula, garam, dan protein disebut ...",
+      "options": [
+        "Daftar harga toko",
+        "Informasi Nilai Gizi (Nutrition Facts)",
+        "Nomor halaman buku"
+      ],
+      "correctIndex": 1,
+      "explanation": "Label Informasi Nilai Gizi membantu kita membandingkan produk sebelum membeli.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 81"
+    },
+    {
+      "id": "gizi-pdf-082",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Jika label kemasan bertuliskan 'Takaran saji: 2 sajian per kemasan' dan gula 12 gram per sajian, berapa total gula jika kamu menghabiskan 1 bungkus penuh?",
+      "options": [
+        "24 gram gula",
+        "12 gram gula",
+        "6 gram gula"
+      ],
+      "correctIndex": 0,
+      "explanation": "Nilai gizi per sajian harus dikalikan jumlah sajian yang benar-benar dikonsumsi.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 82"
+    },
+    {
+      "id": "gizi-pdf-083",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SD-SMP",
+      "question": "Pada daftar komposisi (ingredients) makanan kemasan, bahan yang ditulis paling pertama berarti ...",
+      "options": [
+        "Bahan yang paling mahal saja",
+        "Jumlahnya paling banyak dalam produk tersebut",
+        "Jumlahnya paling sedikit"
+      ],
+      "correctIndex": 1,
+      "explanation": "Urutan komposisi disusun dari bahan dengan bobot terbanyak hingga paling sedikit.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 83"
+    },
+    {
+      "id": "gizi-pdf-084",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Kondisi kekurangan sel darah merah atau hemoglobin yang sering membuat remaja tampak pucat, 5L (lemah, letih, lesu, lelah, lalai) disebut ...",
+      "options": [
+        "Anemia",
+        "Alergi debu",
+        "Flu ringan"
+      ],
+      "correctIndex": 0,
+      "explanation": "Anemia gizi besi banyak terjadi pada remaja, terutama remaja putri, dan menurunkan prestasi belajar.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 84"
+    },
+    {
+      "id": "gizi-pdf-085",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Zat gizi utama yang dibutuhkan untuk mencegah anemia gizi besi adalah ...",
+      "options": [
+        "Zat besi (dibantu Vitamin C agar penyerapannya optimal)",
+        "Gula pasir murni",
+        "Pewarna makanan"
+      ],
+      "correctIndex": 0,
+      "explanation": "Zat besi terdapat pada hati, daging, ikan, telur, bayam, dan kacang-kacangan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 85"
+    },
+    {
+      "id": "gizi-pdf-086",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Mengapa remaja putri di sekolah dianjurkan rutin mengonsumsi Tablet Tambah Darah (TTD) sesuai program kesehatan?",
+      "options": [
+        "Sebagai pengganti makan siang",
+        "Mengganti zat besi yang hilang saat menstruasi dan mencegah anemia",
+        "Untuk menambah rasa kantuk"
+      ],
+      "correctIndex": 1,
+      "explanation": "Konsumsi TTD rutin (umumnya 1 tablet/minggu) menjaga kadar hemoglobin tetap sehat.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 86"
+    },
+    {
+      "id": "gizi-pdf-087",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Minuman apa yang sebaiknya tidak langsung diminum bersamaan saat makan makanan kaya zat besi atau minum TTD karena menghambat penyerapannya?",
+      "options": [
+        "Teh atau kopi kental",
+        "Air mineral hangat",
+        "Air putih atau jus jeruk tanpa gula"
+      ],
+      "correctIndex": 0,
+      "explanation": "Senyawa tanin dalam teh dan kopi dapat mengikat zat besi sehingga penyerapannya berkurang.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 87"
+    },
+    {
+      "id": "gizi-pdf-088",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Mengapa diet ekstrem (misalnya tidak makan seharian) berbahaya bagi remaja yang masih bertumbuh?",
+      "options": [
+        "Menghambat pertumbuhan tulang/otot, menurunkan konsentrasi, dan memicu gangguan makan",
+        "Meningkatkan tinggi badan lebih cepat",
+        "Membuat tubuh langsung bugar"
+      ],
+      "correctIndex": 0,
+      "explanation": "Remaja tetap membutuhkan asupan gizi lengkap; pengelolaan berat badan dilakukan dengan gizi seimbang dan olahraga.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 88"
+    },
+    {
+      "id": "gizi-pdf-089",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Klaim 'rendah lemak' pada camilan kemasan tetap perlu dicek label gizinya karena terkadang produk tersebut ...",
+      "options": [
+        "Pasti 100% terbuat dari sayur segar",
+        "Tidak mengandung kalori sama sekali",
+        "Tetap tinggi gula tambahan atau garam agar rasanya enak"
+      ],
+      "correctIndex": 2,
+      "explanation": "Membaca seluruh baris gula, natrium, dan energi total mencegah jebakan klaim pemasaran.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 89"
+    },
+    {
+      "id": "gizi-pdf-090",
+      "category": "label_gizi",
+      "illustrationKey": "kebiasaan",
+      "ageGroup": "SMP-SMA",
+      "question": "Masa remaja adalah waktu penting menabung kepadatan tulang (peak bone mass) dengan cara ...",
+      "options": [
+        "Hanya minum minuman bersoda",
+        "Menghindari sinar matahari sepenuhnya",
+        "Cukup kalsium, Vitamin D, protein, dan rutin berolahraga"
+      ],
+      "correctIndex": 2,
+      "explanation": "Kepadatan tulang yang optimal di usia remaja melindungi dari tulang rapuh di masa tua.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 90"
+    },
+    {
+      "id": "gizi-pdf-091",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD",
+      "question": "Berapa lama anjuran aktivitas fisik atau bermain aktif bagi anak dan remaja setiap hari?",
+      "options": [
+        "Sekitar 60 menit per hari",
+        "5 menit seminggu sekali",
+        "Tidak perlu bergerak sama sekali"
+      ],
+      "correctIndex": 0,
+      "explanation": "WHO dan Kemenkes menganjurkan anak/remaja aktif bergerak rata-rata 60 menit sehari.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 91"
+    },
+    {
+      "id": "gizi-pdf-092",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD",
+      "question": "Manakah contoh aktivitas fisik menyenangkan yang bisa dilakukan bersama teman?",
+      "options": [
+        "Bersepeda, lompat tali, sepak bola, atau jalan cepat",
+        "Berbaring main gawai 5 jam tanpa berhenti",
+        "Tidur sepanjang sore"
+      ],
+      "correctIndex": 0,
+      "explanation": "Aktivitas fisik memperkuat jantung, tulang, otot, dan memperbaiki suasana hati.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 92"
+    },
+    {
+      "id": "gizi-pdf-093",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD",
+      "question": "Mengapa anak usia SD dan remaja membutuhkan tidur malam yang cukup (sekitar 8–10 jam)?",
+      "options": [
+        "Supaya bisa melewatkan sarapan",
+        "Membantu hormon pertumbuhan bekerja, memulihkan energi, dan memperkuat daya ingat",
+        "Agar tidak perlu berolahraga"
+      ],
+      "correctIndex": 1,
+      "explanation": "Tidur berkualitas sangat penting bagi pertumbuhan fisik dan pemrosesan memori belajar.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 93"
+    },
+    {
+      "id": "gizi-pdf-094",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD",
+      "question": "Kebiasaan makan sambil menatap layar ponsel atau TV terus-menerus kurang baik karena ...",
+      "options": [
+        "Membuat makanan menjadi lebih bergizi",
+        "Membuat kita tidak sadar porsi makan sehingga mudah makan berlebihan",
+        "Mempercepat pencernaan menjadi 1 menit"
+      ],
+      "correctIndex": 1,
+      "explanation": "Makan dengan penuh kesadaran (mindful eating) membantu mengenali sinyal kenyang.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 94"
+    },
+    {
+      "id": "gizi-pdf-095",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD-SMP",
+      "question": "Mengapa pemanasan ringan penting dilakukan sebelum berolahraga?",
+      "options": [
+        "Untuk menggantikan minum air",
+        "Supaya langsung lelah sebelum bermain",
+        "Menyiapkan otot dan sendi agar terhindar dari cedera"
+      ],
+      "correctIndex": 2,
+      "explanation": "Pemanasan meningkatkan aliran darah ke otot secara bertahap.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 95"
+    },
+    {
+      "id": "gizi-pdf-096",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD-SMP",
+      "question": "Apa dampak jika remaja terlalu sering begadang hingga larut malam?",
+      "options": [
+        "Nilai ulangan selalu sempurna",
+        "Mengantuk di kelas, konsentrasi turun, dan sering lapar camilan tidak sehat di malam hari",
+        "Daya tahan tubuh meningkat drastis"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kurang tidur mengganggu hormon pengatur rasa lapar dan fokus belajar.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 96"
+    },
+    {
+      "id": "gizi-pdf-097",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SD-SMP",
+      "question": "Mengurangi waktu duduk terlalu lama (sedentari) saat belajar di rumah bisa dilakukan dengan ...",
+      "options": [
+        "Berdiri dan peregangan ringan setiap 45–60 menit",
+        "Makan camilan asin terus-menerus",
+        "Duduk diam 6 jam tanpa berdiri"
+      ],
+      "correctIndex": 0,
+      "explanation": "Peregangan singkat menjaga sirkulasi darah dan mencegah pegal.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 97"
+    },
+    {
+      "id": "gizi-pdf-098",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SMP-SMA",
+      "question": "Hubungan yang tepat antara asupan makanan bergizi dan olahraga teratur adalah ...",
+      "options": [
+        "Jika sudah olahraga, boleh makan jajanan tidak sehat tanpa batas",
+        "Saling melengkapi: makanan menyediakan energi dan bahan bakar, olahraga menjaga kebugaran",
+        "Jika sudah makan sayur, tidak perlu bergerak sama sekali"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kesehatan optimal dicapai dari kombinasi pola makan seimbang, gerak aktif, dan istirahat cukup.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 98"
+    },
+    {
+      "id": "gizi-pdf-099",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SMP-SMA",
+      "question": "Bagaimana cara sederhana membantu keluarga menerapkan kebiasaan gizi seimbang di rumah?",
+      "options": [
+        "Menyembunyikan sayuran dari piring",
+        "Ikut memilih sayur/buah saat belanja, membantu memasak, dan makan bersama di meja makan",
+        "Meminta makanan cepat saji setiap malam"
+      ],
+      "correctIndex": 1,
+      "explanation": "Keterlibatan aktif membuat kebiasaan makan sehat terasa menyenangkan dan berkelanjutan.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 99"
+    },
+    {
+      "id": "gizi-pdf-100",
+      "category": "gaya_hidup",
+      "illustrationKey": "aktivitas",
+      "ageGroup": "SMP-SMA",
+      "question": "Pesan utama yang ingin dicapai dari memahami gizi sejak usia SD hingga remaja adalah ...",
+      "options": [
+        "Membangun kebiasaan hidup sehat jangka panjang agar tumbuh cerdas, kuat, dan bugar",
+        "Melarang diri sendiri menikmati makanan enak",
+        "Menghafal nama vitamin untuk satu hari saja"
+      ],
+      "correctIndex": 0,
+      "explanation": "Gizi seimbang adalah investasi kesehatan seumur hidup yang tetap bisa dinikmati dengan lezat.",
+      "source": "100 Pertanyaan Gizi Seimbang untuk Anak SD sampai Remaja, soal 100"
+    }
+  ]
+}

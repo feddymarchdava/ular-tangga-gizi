@@ -1,0 +1,805 @@
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useReducedMotion } from "motion/react";
+import Home from "./components/Home";
+import { Setup } from "./components/Setup";
+import { Quiz } from "./components/Quiz";
+import { Board, delayFor } from "./components/Board";
+import { Dialog } from "./components/Dialog";
+import { SettingsModal } from "./components/SettingsModal";
+import { Particles } from "./components/Particles";
+import { ThemeDecoration } from "./components/ThemeDecoration";
+import { PawnIcon } from "./components/PawnIcon";
+import { useGame } from "./store";
+import {
+  appendHistory,
+  clearHistoryStorage,
+  loadHistory,
+  usePreferences,
+} from "./settings";
+import { maps } from "./data/maps";
+import { boardThemes } from "./data/boardThemes";
+import {
+  modes,
+  type Mode,
+  type MovementSpeed,
+  type Game,
+} from "./engine/game";
+import bank from "./data/questions/gizi-v1.json";
+import { playSfx, syncMusic, syncSfx, type SfxKind } from "./audio";
+
+// Opposite faces of a standard die add up to seven.
+const dieFaces = [
+  { x: 0, y: 0, pips: [4] },
+  { x: 0, y: 90, pips: [0, 8] },
+  { x: 90, y: 0, pips: [0, 4, 8] },
+  { x: -90, y: 0, pips: [0, 2, 6, 8] },
+  { x: 0, y: -90, pips: [0, 2, 4, 6, 8] },
+  { x: 0, y: 180, pips: [0, 2, 3, 5, 6, 8] },
+];
+
+function Dice({ value, rollMs, paused }: { value: number; rollMs: number; paused: boolean }) {
+  const result = dieFaces[value - 1];
+  return (
+    <span className="die" aria-hidden="true" style={{
+      "--land-x": `${-result.x}deg`,
+      "--land-y": `${-result.y}deg`,
+    } as CSSProperties}>
+      <span className="die-angle">
+        <span className={rollMs ? "die-cube rolling" : "die-cube"} style={{
+          animationDuration: `${rollMs}ms`,
+          animationPlayState: paused ? "paused" : "running",
+        }}>
+          {dieFaces.map((face, index) => (
+            <span className="die-face" key={index} style={{
+              transform: `rotateY(${face.y}deg) rotateX(${face.x}deg) translateZ(calc(var(--edge) / 2))`,
+            }}>
+              {Array.from({ length: 9 }, (_, i) => (
+                <i className={face.pips.includes(i) ? "pip" : ""} key={i} />
+              ))}
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+}
+function playTurn(
+  g: Game,
+  reduced: boolean,
+  speed: MovementSpeed,
+  act: ReturnType<typeof useGame.getState>["act"],
+) {
+  if (g.paused) return;
+  const bot = g.players[g.turn].bot;
+  const finish = delayFor(g, reduced, speed);
+  if (finish) return setTimeout(() => act({ type: "advance" }), finish);
+  const botScale = speed === "fast" ? 0.55 : speed === "slow" ? 1.35 : 1;
+  if (g.phase === "ready" && bot)
+    return setTimeout(
+      () => act({ type: "roll" }),
+      Math.round(600 * botScale),
+    );
+  // Bot tidak memakai modal kuis; peluang benar disimulasikan lalu notifikasi singkat ditampilkan.
+  if (g.phase === "quiz" && bot)
+    return setTimeout(() => {
+      const correct = bank.questions[g.question].correctIndex;
+      act({
+        type: "answer",
+        choice:
+          Math.random() < 0.7
+            ? correct
+            : (correct + 1 + Math.floor(Math.random() * 2)) % 3,
+      });
+    }, Math.round(900 * botScale));
+  if (g.phase === "feedback" && bot)
+    return setTimeout(
+      () => act({ type: "next" }),
+      Math.round(1600 * botScale),
+    );
+}
+export default function App() {
+  const { game: g, begin, act, home } = useGame();
+  const [mode, setMode] = useState<Mode | null>(null),
+    [showSettings, setShowSettings] = useState(false),
+    [confirm, setConfirm] = useState<"home" | "restart" | null>(null),
+    [turnBanner, setTurnBanner] = useState<{ id: number; text: string } | null>(
+      null,
+    ),
+    [history, setHistory] = useState(loadHistory);
+  const { prefs, updatePref, toggleAllAudio } = usePreferences();
+  const reduced = Boolean(useReducedMotion());
+  const recordedVictory = useRef(false);
+  const previousPhase = useRef<Game["phase"] | undefined>(undefined);
+  const previousPlayerPos = useRef<number | null>(null);
+  const sfxRef = useRef({ enabled: prefs.sfx, volume: prefs.sfxVolume / 100 });
+  sfxRef.current = { enabled: prefs.sfx, volume: prefs.sfxVolume / 100 };
+  const player = g?.players[g.turn];
+  // Posisi tiap slot dok tunggu dalam koordinat papan (viewBox 0–1000), diukur
+  // dari DOM agar animasi keluar dok benar-benar berangkat dari slot aslinya.
+  const dockRects = useRef<Record<number, { x: number; y: number }>>({});
+  useLayoutEffect(() => {
+    const svg = document.querySelector<SVGSVGElement>("svg.board");
+    if (!svg) return;
+    const box = svg.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    const sx = 1000 / box.width,
+      sy = 1000 / box.height;
+    document
+      .querySelectorAll<HTMLElement>("[data-dock-player]")
+      .forEach((el) => {
+        const index = Number(el.dataset.dockPlayer);
+        const r = el.getBoundingClientRect();
+        dockRects.current[index] = {
+          x: (r.left + r.width / 2 - box.left) * sx,
+          y: (r.top + r.height / 2 - box.top) * sy,
+        };
+      });
+  });
+
+  useEffect(() => {
+    syncSfx(prefs.sfx, prefs.sfxVolume / 100);
+  }, [prefs.sfx, prefs.sfxVolume]);
+
+  useEffect(() => {
+    // Musik kuis hanya berganti untuk pemain manusia; bot berjalan tanpa modal.
+    const quizOpen = Boolean(
+      g && !player?.bot && (g.phase === "quiz" || g.phase === "feedback"),
+    );
+    syncMusic(
+      Boolean(!g?.paused && prefs.music),
+      quizOpen,
+      prefs.musicVolume / 100,
+    );
+  }, [g?.phase, g?.paused, player?.bot, prefs.music, prefs.musicVolume]);
+
+  useEffect(() => {
+    if (!g || g.phase !== "victory") {
+      recordedVictory.current = false;
+      return;
+    }
+    if (recordedVictory.current) return;
+    recordedVictory.current = true;
+    const winner = g.players[g.turn];
+    setHistory(
+      appendHistory({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: Date.now(),
+        mode: g.mode,
+        mapName: maps[g.map].name,
+        winnerName: winner.name,
+        winnerIcon: winner.icon,
+        rounds: g.round,
+        players: g.players.map((p) => ({
+          name: p.name,
+          icon: p.icon,
+          pos: p.pos,
+          correct: p.correct,
+          total: p.total,
+        })),
+      }),
+    );
+  }, [g]);
+
+  const ready = g?.phase === "ready" && !player?.bot && !g.paused;
+  const previousTurn = useRef<number | null>(null);
+  useEffect(() => {
+    if (!g) {
+      previousTurn.current = null;
+      return;
+    }
+    const before = previousTurn.current;
+    previousTurn.current = g.turn;
+    if (before === null || before === g.turn) return;
+    setTurnBanner({
+      id: Date.now(),
+      text: `Giliran ${g.players[g.turn].name}!`,
+    });
+    const timer = setTimeout(() => setTurnBanner(null), 1400);
+    return () => clearTimeout(timer);
+  }, [g]);
+  useEffect(() => {
+    if (!g) return;
+    const timer = playTurn(g, reduced, prefs.speed, act);
+    return () => clearTimeout(timer);
+  }, [g, reduced, prefs.speed, act]);
+
+  useEffect(() => {
+    const justRolled = previousPhase.current === "roll";
+    previousPhase.current = g?.phase;
+    if (!g || g.paused) return;
+    // Deteksi bidak keluar dari dok tunggu (aturan Wajib Dadu 6) menuju Kotak 1.
+    const leavingDock =
+      g.rules.forceSix &&
+      previousPlayerPos.current === 0 &&
+      (player?.pos ?? 0) >= 1 &&
+      g.phase === "step";
+    previousPlayerPos.current = player?.pos ?? null;
+    // Suara geser "srek" saat bidak meluncur dari dok ke Kotak 1, tetap
+    // mengikuti status Mute/Suara lewat sfxRef.
+    if (leavingDock)
+      playSfx("dockSlide", sfxRef.current.enabled, sfxRef.current.volume);
+    const kind: SfxKind | null =
+      g.phase === "roll"
+        ? "roll"
+        : g.phase === "step"
+          ? (justRolled ? "rollEnd" : "step")
+          : g.phase === "capture"
+            ? "capture"
+            : g.phase === "special"
+              ? g.origin > g.players[g.turn].pos
+                ? "snake"
+                : "ladder"
+              : g.phase === "feedback"
+                ? g.result === "correct"
+                  ? "correct"
+                  : "wrong"
+                : g.phase === "victory"
+                  ? "victory"
+                  : null;
+    if (kind) playSfx(kind, sfxRef.current.enabled, sfxRef.current.volume);
+  }, [g?.phase, player?.pos]);
+
+  useEffect(() => {
+    function key(e: KeyboardEvent) {
+      if (!g || e.repeat || document.querySelector("dialog[open]")) return;
+      if (e.key === "Escape" && g.phase !== "victory") {
+        e.preventDefault();
+        act({ type: "pause" });
+      }
+      if (
+        ready &&
+        [" ", "Enter"].includes(e.key) &&
+        !(
+          e.target instanceof HTMLElement &&
+          e.target.closest("button,input,select,a")
+        )
+      ) {
+        e.preventDefault();
+        act({ type: "roll" });
+      }
+    }
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [g, act, ready]);
+  useEffect(() => {
+    if (!g || g.paused || !["quiz", "feedback"].includes(g.phase)) return;
+    function esc(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        act({ type: "pause" });
+      }
+    }
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [g, act]);
+
+  const anyAudio = prefs.sfx || prefs.music;
+  const triggerClick = () =>
+    playSfx("click", prefs.sfx, prefs.sfxVolume / 100);
+  function handleToggleAudio() {
+    const enabling = !anyAudio;
+    toggleAllAudio();
+    if (enabling) {
+      syncSfx(true, prefs.sfxVolume / 100);
+      playSfx("click", true, prefs.sfxVolume / 100);
+    } else {
+      syncSfx(false, prefs.sfxVolume / 100);
+    }
+  }
+
+  const pauseSettings = (
+    <div className="toggles">
+      <label>
+        Efek suara (SFX)
+        <input
+          type="checkbox"
+          checked={prefs.sfx}
+          onChange={(e) => {
+            updatePref("sfx", e.target.checked);
+            if (e.target.checked) playSfx("click", true, prefs.sfxVolume / 100);
+            else syncSfx(false, prefs.sfxVolume / 100);
+          }}
+        />
+      </label>
+      <label>
+        Volume efek suara ({prefs.sfxVolume}%)
+        <input
+          type="range"
+          aria-label="Volume efek suara"
+          min={0}
+          max={100}
+          step={5}
+          value={prefs.sfxVolume}
+          onChange={(e) => updatePref("sfxVolume", Number(e.target.value))}
+        />
+      </label>
+      <label>
+        Musik latar
+        <input
+          type="checkbox"
+          checked={prefs.music}
+          onChange={(e) => {
+            triggerClick();
+            updatePref("music", e.target.checked);
+          }}
+        />
+      </label>
+      <label>
+        Volume musik ({prefs.musicVolume}%)
+        <input
+          type="range"
+          aria-label="Volume musik"
+          min={0}
+          max={100}
+          step={5}
+          value={prefs.musicVolume}
+          onChange={(e) => updatePref("musicVolume", Number(e.target.value))}
+        />
+      </label>
+      <label>
+        Kecepatan gerak
+        <select
+          aria-label="Kecepatan gerak"
+          value={prefs.speed}
+          onChange={(e) => {
+            triggerClick();
+            updatePref("speed", e.target.value as MovementSpeed);
+          }}
+        >
+          <option value="slow">Lambat</option>
+          <option value="medium">Sedang</option>
+          <option value="fast">Cepat</option>
+        </select>
+      </label>
+    </div>
+  );
+
+  if (!g || !player)
+    return (
+      <>
+        <Home
+          onMode={(m) => {
+            triggerClick();
+            setMode(m);
+          }}
+          onSettings={() => {
+            triggerClick();
+            setShowSettings(true);
+          }}
+          sound={anyAudio}
+          onSound={handleToggleAudio}
+        />
+        {mode && (
+          <Setup
+            mode={mode}
+            rules={{
+              forceSix: prefs.forceSix,
+              piecesKill: prefs.piecesKill,
+              quizEnabled: prefs.quizEnabled,
+            }}
+            boardTheme={prefs.boardTheme}
+            onSelectTheme={(idx) => {
+              triggerClick();
+              updatePref("boardTheme", idx);
+            }}
+            onToggleForceSix={(v) => {
+              triggerClick();
+              updatePref("forceSix", v);
+            }}
+            onToggleQuiz={(v) => {
+              triggerClick();
+              updatePref("quizEnabled", v);
+            }}
+            onSfx={triggerClick}
+            close={() => {
+              triggerClick();
+              setMode(null);
+            }}
+          />
+        )}
+        {showSettings && (
+          <SettingsModal
+            prefs={prefs}
+            onUpdate={updatePref}
+            onTestSound={() =>
+              playSfx("victory", prefs.sfx, prefs.sfxVolume / 100)
+            }
+            onSfx={triggerClick}
+            history={history}
+            onClearHistory={() => {
+              triggerClick();
+              setHistory(clearHistoryStorage());
+            }}
+            close={() => {
+              triggerClick();
+              setShowSettings(false);
+            }}
+          />
+        )}
+      </>
+    );
+
+  const pause = () => {
+      triggerClick();
+      act({ type: "pause" });
+    },
+    resume = () => {
+      triggerClick();
+      setConfirm(null);
+      act({ type: "resume" });
+    };
+  function restart() {
+    if (!g) return;
+    triggerClick();
+    setConfirm(null);
+    begin(g.mode, g.map, g.players, g.rules);
+  }
+
+  function renderPod(
+    game: Game,
+    index: number | null,
+    labelPos: "top" | "bottom",
+    align: "left" | "right",
+  ) {
+    if (index === null || !game.players[index]) {
+      return <div className="pod-spacer" aria-hidden="true" />;
+    }
+    const p = game.players[index];
+    const isTurn = index === game.turn;
+    const colorIdx = index % 4;
+    const avatarBadge = (
+      <span className="pod-avatar" aria-hidden="true">
+        <span className="pod-face">
+          {p.bot ? (
+            "🤖"
+          ) : (
+            <PawnIcon icon={p.icon} size={30} className="pod-pawn" />
+          )}
+        </span>
+        {p.bot && (
+          <span className="pod-mini-pawn">
+            <PawnIcon icon={p.icon} size={13} className="pod-pawn-mini" />
+          </span>
+        )}
+      </span>
+    );
+    const die = isTurn && <Dice value={game.die} paused={game.paused}
+      rollMs={game.phase === "roll" ? delayFor(game, reduced, prefs.speed) : 0} />;
+    const box = (
+      <div className="pod-box">
+        {isTurn ? (
+          p.bot ? (
+            <div className="pod-dice-static">
+              {die}
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="pod-dice-btn"
+              aria-label="Lempar dadu"
+              disabled={!ready}
+              onClick={() => act({ type: "roll" })}
+            >
+              {die}
+            </button>
+          )
+        ) : (
+          <div className="pod-idle" aria-hidden="true" />
+        )}
+      </div>
+    );
+
+    return (
+      <div
+        className={`pod pod-c${colorIdx} pod-${align} ${isTurn ? "active" : ""}`}
+      >
+        {labelPos === "top" && <span className="pod-name">{p.name}</span>}
+        <div className="pod-card">
+          {align === "left" ? (
+            <>
+              {avatarBadge}
+              {box}
+            </>
+          ) : (
+            <>
+              {box}
+              {avatarBadge}
+            </>
+          )}
+        </div>
+        {labelPos === "bottom" && <span className="pod-name">{p.name}</span>}
+      </div>
+    );
+  }
+
+  const topLeftIdx = g.players.length >= 3 ? 2 : null;
+  const topRightIdx = g.players.length >= 2 ? 1 : null;
+  const bottomRightIdx = g.players.length >= 4 ? 3 : null;
+  const waitingPlayers = g.players.filter((p) => p.pos === 0);
+  const activeTheme = boardThemes[prefs.boardTheme] ?? boardThemes[0];
+  // Bot tidak membuka modal kuis; hasil kuisnya diringkas jadi notifikasi singkat.
+  const botNotice = !player.bot || g.paused
+    ? ""
+    : g.phase === "quiz"
+      ? `🤖 ${player.name} sedang menjawab kuis…`
+      : g.phase === "feedback"
+        ? g.result === "correct"
+          ? g.pending?.kind === "snake"
+            ? `✅ ${player.name} benar · selamat dari ular!`
+            : `✅ ${player.name} benar · naik tangga!`
+          : `❌ ${player.name} ${g.result === "timeout" ? "kehabisan waktu" : "menjawab salah"} · ${
+              g.pending?.kind === "snake"
+                ? "turun ular!"
+                : "batal naik tangga."
+            }`
+        : "";
+
+  return (
+    <main className="play" style={{ background: activeTheme.pageBg }}>
+      <div className="play-pattern" aria-hidden="true" />
+      <ThemeDecoration kind={activeTheme.decoration} />
+      <Particles kind={activeTheme.particle} reduced={reduced} />
+      <header className="game-head">
+        <div>
+          <button
+            type="button"
+            className="hud-btn hud-home"
+            aria-label="Beranda"
+            onClick={() => {
+              pause();
+              setConfirm("home");
+            }}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M12 3.2 2.8 10.9a1 1 0 0 0 .64 1.77H5.5V19.5A1.5 1.5 0 0 0 7 21h3.2v-5.2h3.6V21H17a1.5 1.5 0 0 0 1.5-1.5v-6.83h2.06a1 1 0 0 0 .64-1.77L18 8.23V5.2a1 1 0 0 0-1-1h-1.6a1 1 0 0 0-1 1v.06L12 3.2Z"
+              />
+            </svg>
+          </button>
+          <button
+            type="button"
+            className={"hud-btn hud-sound" + (anyAudio ? "" : " is-muted")}
+            aria-label="Suara permainan"
+            aria-pressed={anyAudio}
+            onClick={handleToggleAudio}
+          >
+            {anyAudio ? (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M3.5 9.5v5a1.5 1.5 0 0 0 1.5 1.5h3l4.6 3.7a1 1 0 0 0 1.6-.78V5.08a1 1 0 0 0-1.6-.78L8 8H5a1.5 1.5 0 0 0-1.5 1.5Zm13.4-1.6a1.1 1.1 0 0 0-.1 1.55 3.8 3.8 0 0 1 0 5.1 1.1 1.1 0 1 0 1.65 1.45 6 6 0 0 0 0-8 1.1 1.1 0 0 0-1.55-.1Zm2.8-2.6a1.1 1.1 0 0 0-.08 1.55 7.4 7.4 0 0 1 0 10.3 1.1 1.1 0 1 0 1.63 1.48 9.6 9.6 0 0 0 0-13.26 1.1 1.1 0 0 0-1.55-.07Z"
+                />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="currentColor"
+                  d="M3.5 9.5v5a1.5 1.5 0 0 0 1.5 1.5h3l4.6 3.7a1 1 0 0 0 1.6-.78V5.08a1 1 0 0 0-1.6-.78L8 8H5a1.5 1.5 0 0 0-1.5 1.5Z"
+                />
+                <path
+                  stroke="#ff5c5c"
+                  strokeWidth="2.8"
+                  strokeLinecap="round"
+                  d="M16.5 9.5 21 14.5m0-5-4.5 5"
+                />
+              </svg>
+            )}
+          </button>
+        </div>
+        <button
+          type="button"
+          className="hud-btn hud-pause"
+          aria-label="Jeda"
+          onClick={pause}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="6" y="4.5" width="4.4" height="15" rx="2.2" fill="currentColor" />
+            <rect x="13.6" y="4.5" width="4.4" height="15" rx="2.2" fill="currentColor" />
+          </svg>
+        </button>
+      </header>
+      <div className="minimal-stage">
+        <div className="pods-row pods-top">
+          {renderPod(g, topLeftIdx, "bottom", "left")}
+          <div className="pod-center-gap" aria-hidden="true" />
+          {renderPod(g, topRightIdx, "bottom", "right")}
+        </div>
+        <div className="board-slot">
+        <div
+          className="board-frame"
+          style={{
+            background: activeTheme.frameBg,
+            borderColor: activeTheme.frameBorder,
+            boxShadow: `inset 0 0 0 2px ${activeTheme.frameAccent}, 0 5px ${activeTheme.frameAccent}, 0 12px 24px #15336666`,
+          }}
+        >
+          <Board
+            g={g}
+            reduced={reduced}
+            speed={prefs.speed}
+            themeIndex={prefs.boardTheme}
+            dockOrigins={dockRects.current}
+          />
+          {(g.phase === "special" || g.phase === "capture") && (
+            <span
+              key={g.round + "-" + g.turn + "-" + g.phase}
+              className="banner"
+            >
+              {g.phase === "capture"
+                ? `💥 ${g.captured.join(", ")}`
+                : g.origin > player.pos
+                  ? "🐍"
+                  : "🪜"}
+            </span>
+          )}
+          {botNotice && (
+            <span
+              key={"bot-" + g.round + "-" + g.turn + "-" + g.phase}
+              className="banner banner-bot"
+              role="status"
+              aria-live="polite"
+            >
+              {botNotice}
+            </span>
+          )}
+          {turnBanner && (
+            <span key={turnBanner.id} className="banner banner-turn" aria-live="polite">
+              {turnBanner.text}
+            </span>
+          )}
+        </div>
+        </div>
+        <div className="pods-row pods-bottom">
+          {renderPod(g, 0, "top", "left")}
+          {g.rules.forceSix ? (
+            <div
+              className="pawn-dock"
+              role="group"
+              aria-label={`Dok tunggu bidak, ${waitingPlayers.length} bidak menunggu dadu 6`}
+            >
+              {Array.from({ length: 4 }, (_, slot) => {
+                const p = g.players[slot];
+                const waiting = Boolean(p && p.pos === 0);
+                return (
+                  <span
+                    key={slot}
+                    className={
+                      "dock-slot" +
+                      (waiting ? ` filled dock-c${slot % 4}` : "")
+                    }
+                    title={waiting ? `${p.name} menunggu dadu 6` : undefined}
+                    data-dock-player={waiting ? slot : undefined}
+                    data-empty={waiting ? undefined : "true"}
+                  >
+                    {waiting ? (
+                      <PawnIcon icon={p.icon} size={24} className="dock-pawn" />
+                    ) : (
+                      <span className="dock-slot-hole" aria-hidden="true" />
+                    )}
+                  </span>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="pod-center-gap" aria-hidden="true" />
+          )}
+          {renderPod(g, bottomRightIdx, "top", "right")}
+        </div>
+      </div>
+      {!g.paused && !player.bot && ["quiz", "feedback"].includes(g.phase) && (
+        <Quiz g={g} onSfx={triggerClick} />
+      )}
+      {g.paused && (
+        <Dialog
+          title={
+            confirm
+              ? confirm === "home"
+                ? "Kembali ke beranda?"
+                : "Mulai dari awal?"
+              : "Menu jeda"
+          }
+          close={
+            confirm
+              ? () => {
+                  triggerClick();
+                  setConfirm(null);
+                }
+              : resume
+          }
+        >
+          {confirm ? (
+            <>
+              <p>Progres sesi ini akan berakhir.</p>
+              <button
+                className="action blue full"
+                onClick={() => {
+                  triggerClick();
+                  setConfirm(null);
+                }}
+              >
+                Kembali ke jeda
+              </button>
+              <button
+                className="action red full"
+                onClick={
+                  confirm === "home"
+                    ? () => {
+                        triggerClick();
+                        setConfirm(null);
+                        home();
+                      }
+                    : restart
+                }
+              >
+                {confirm === "home" ? "Ke beranda" : "Mulai ulang"}
+              </button>
+            </>
+          ) : (
+            <>
+              {pauseSettings}
+              <div className="pause-actions">
+                <button
+                  className="action blue"
+                  onClick={() => {
+                    triggerClick();
+                    setConfirm("home");
+                  }}
+                >
+                  Beranda
+                </button>
+                <button
+                  className="action red"
+                  onClick={() => {
+                    triggerClick();
+                    setConfirm("restart");
+                  }}
+                >
+                  Mulai ulang
+                </button>
+                <button className="action green" onClick={resume}>
+                  Lanjut
+                </button>
+              </div>
+            </>
+          )}
+        </Dialog>
+      )}
+      {g.phase === "victory" && (
+        <Dialog title="Pemenang!">
+          <div className="victory">
+            🏆
+            <h3>
+              <PawnIcon icon={player.icon} size={28} className="victory-pawn" />{" "}
+              {player.name} menang!
+            </h3>
+          </div>
+          <p>Petak akhir dan jawaban benar tiap pemain</p>
+          {g.players.map((p, i) => (
+            <div className="player-row" key={i}>
+              <b>
+                <PawnIcon icon={p.icon} size={20} className="row-pawn" />{" "}
+                {p.name}
+              </b>
+              <small>
+                Petak {p.pos} · {p.correct}/{p.total} benar
+              </small>
+            </div>
+          ))}
+          <button className="action green full" onClick={restart}>
+            Main lagi
+          </button>
+          <button
+            className="action blue full"
+            onClick={() => {
+              triggerClick();
+              home();
+            }}
+          >
+            Beranda
+          </button>
+        </Dialog>
+      )}
+    </main>
+  );
+}

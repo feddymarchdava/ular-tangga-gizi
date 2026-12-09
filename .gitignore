@@ -1,0 +1,11 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+.wrangler/
+
+node_modules
+dist
+test-results
+tmp-pawn-preview.png
+_pdf_dump.txt

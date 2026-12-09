@@ -1,0 +1,30 @@
+{
+  "name": "ular-tangga-gizi",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "zustand": "^5",
+    "motion": "^12",
+    "@fontsource-variable/fredoka": "^5",
+    "@fontsource-variable/inter": "^5"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5.9",
+    "vite": "^7",
+    "tailwindcss": "^4",
+    "@tailwindcss/vite": "^4",
+    "vitest": "^4",
+    "@playwright/test": "^1.56"
+  }
+}

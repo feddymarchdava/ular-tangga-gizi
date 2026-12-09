@@ -1,0 +1,317 @@
+﻿.gizi-home {
+  color: white;
+  isolation: isolate;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse at 50% 43%,
+    #33b9e2 0%,
+    #138bd2 34%,
+    #105cb9 72%,
+    #0b3893 100%
+  );
+  font-family:
+    "Fredoka Variable", Fredoka, "Trebuchet MS", system-ui, sans-serif;
+}
+.gh-pattern {
+  pointer-events: none;
+  position: absolute;
+  inset: -90px;
+  z-index: -1;
+  opacity: 0.68;
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 65px,
+      #032f7926 66px,
+      transparent 69px,
+      transparent 134px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 65px,
+      #032f7926 66px,
+      transparent 69px,
+      transparent 134px
+    ),
+    conic-gradient(
+      from 45deg,
+      #ffffff06 25%,
+      transparent 0 50%,
+      #ffffff06 0 75%,
+      transparent 0
+    );
+  background-size:
+    auto,
+    auto,
+    190px 190px;
+}
+.gh-stage {
+  position: relative;
+  width: min(100%, 1130px);
+  box-sizing: border-box;
+  padding: clamp(16px, 2.4vw, 32px) clamp(18px, 4vw, 56px);
+  display: grid;
+  justify-items: center;
+}
+.gh-hud {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  right: 16px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.gizi-home button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  min-height: 0;
+  margin: 0;
+  transition:
+    transform 0.16s ease,
+    filter 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.gizi-home button:focus-visible {
+  outline: 4px solid white;
+  outline-offset: 5px;
+}
+.gizi-home button:hover {
+  filter: brightness(1.065);
+}
+.gizi-home button:active {
+  transform: translateY(3px) scale(0.98);
+}
+.gh-tool {
+  pointer-events: auto;
+  position: relative;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  width: clamp(52px, 5.6vw, 72px);
+}
+.gh-tool img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 3px 2px #08306480);
+}
+.gh-silent img {
+  filter: grayscale(0.65);
+}
+.gh-silent::after {
+  content: "";
+  position: absolute;
+  left: 17%;
+  top: 48%;
+  width: 66%;
+  height: 4px;
+  background: #fff7da;
+  transform: rotate(-48deg);
+  box-shadow: 0 1px 2px #3f4c28;
+}
+.gh-title {
+  width: min(67%, clamp(370px, 70vh, 605px));
+  padding: 0;
+  margin: 0 auto clamp(10px, 2.4vh, 24px);
+  line-height: 0;
+}
+.gh-title img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 5px 2px #044b864d);
+}
+.gh-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 900px);
+  gap: clamp(12px, 1.7vw, 24px);
+}
+.gizi-home .gh-mode,
+.gh-links button {
+  box-sizing: border-box;
+  padding: 5px;
+  border-radius: 26px;
+  border: 2px solid #8e541d;
+  background: linear-gradient(#fff29a, #ffd76a 12%, #f7a824 75%, #d57f1e);
+  box-shadow:
+    inset 0 2px 2px #ffffc1,
+    inset 0 -3px 1px #a1651f,
+    0 4px 0 #704022,
+    0 8px 12px #12366b66;
+}
+.gh-mode-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  position: relative;
+  overflow: hidden;
+  height: clamp(165px, 24vh, 216px);
+  padding: 8px 5px 12px;
+  box-sizing: border-box;
+  border-radius: 19px;
+  border: 2px solid #10677c;
+  background: radial-gradient(
+    ellipse at 50% 30%,
+    #6bd9c7 0%,
+    #2eb6bb 44%,
+    #168bab 73%,
+    #116292 100%
+  );
+  box-shadow:
+    inset 0 3px 0 #8de6d6,
+    inset 0 -3px 0 #0e5c85;
+}
+.gh-mode-inner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(158deg, #fff2, transparent 40%);
+  clip-path: ellipse(115% 82% at 36% -2%);
+}
+.gh-character {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-width: 96%;
+  width: auto;
+  height: 65%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 1px #27465555);
+}
+.gh-name,
+.gh-links button {
+  flex: none;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+.gh-name {
+  position: relative;
+  line-height: 1.15;
+  font-size: clamp(19px, 2.4vw, 34px);
+  letter-spacing: -0.045em;
+  color: #ffdd67;
+  -webkit-text-stroke: 1.8px #573520;
+  paint-order: stroke fill;
+  text-shadow:
+    0 2px #67411e,
+    0 3px 2px #492f1b;
+}
+.gh-caption {
+  flex: none;
+  color: #f5fffd;
+  font-family: "Inter Variable", Inter, Arial, sans-serif;
+  font-weight: 600;
+  font-size: clamp(13px, 1vw, 15px);
+  text-shadow: 0 1px 2px #16506d;
+  margin-top: 3px;
+}
+.gh-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: clamp(18px, 3.8vh, 36px);
+}
+.gizi-home .gh-links button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 4px 20px;
+  border: 3px solid #f9c44c;
+  min-height: 49px;
+  border-radius: 17px;
+  background: linear-gradient(#55d6ee 0%, #1197d0 48%, #0a72bd 50%, #1354a0);
+  box-shadow:
+    inset 0 0 0 2px #186197,
+    inset 0 4px 0 #a8e8e9,
+    0 3px 0 #925020,
+    0 5px 5px #0a3b7f88;
+  font-size: clamp(17px, 1.6vw, 22px);
+  text-shadow: 0 2px 1px #153b65;
+}
+.gh-links img {
+  width: 38px;
+  height: 32px;
+  object-fit: contain;
+}
+@media (min-width: 621px) {
+  .gh-hud {
+    top: 20px;
+    left: 24px;
+    right: 24px;
+  }
+}
+@media (max-width: 620px) {
+  .gh-stage {
+    padding: 14px 14px 18px;
+    max-width: 480px;
+  }
+  .gh-title {
+    width: min(98%, 48vh);
+    margin-bottom: 12px;
+  }
+  .gh-modes {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    max-width: 390px;
+  }
+  .gizi-home .gh-mode {
+    border-radius: 19px;
+    padding: 3px;
+  }
+  .gh-mode-inner {
+    height: clamp(120px, 19svh, 160px);
+    border-radius: 13px;
+    padding: 4px 2px 7px;
+  }
+  .gh-bot {
+    grid-column: 1/-1;
+    width: 80%;
+    justify-self: center;
+  }
+  .gh-bot .gh-mode-inner {
+    height: clamp(105px, 16svh, 142px);
+  }
+  .gh-name {
+    font-size: clamp(19px, 5vw, 25px);
+  }
+  .gh-character {
+    height: 66%;
+  }
+  .gh-caption {
+    margin-top: 1px;
+  }
+  .gh-links {
+    gap: 12px;
+    margin-top: 17px;
+  }
+  .gizi-home .gh-links button {
+    padding: 3px 11px;
+    min-height: 44px;
+    font-size: 16px;
+    gap: 5px;
+    border-radius: 13px;
+  }
+  .gh-links img {
+    width: 29px;
+    height: 27px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gizi-home button {
+    transition: none;
+  }
+}
