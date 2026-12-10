@@ -21,6 +21,9 @@ import {
 } from "./settings";
 import { maps } from "./data/maps";
 import { boardThemes } from "./data/boardThemes";
+import notifNaikTangga from "./assets/notif-naik-tangga.png";
+import notifTurunUlar from "./assets/notif-turun-ular.png";
+import notifKotakMisteri from "./assets/notif-kotak-misteri.png";
 import {
   modes,
   type Mode,
@@ -563,12 +566,6 @@ export default function App() {
         Boolean(person && person.playerId !== onlineSession.playerId && !person.connected),
       )
     : [];
-  const onlineQuizWaiting = Boolean(onlineSession && !myOnlineTurn && ["quiz", "feedback"].includes(g.phase));
-  const turnStatus = onlineQuizWaiting
-    ? `${player.name} sedang menjawab kuis...`
-    : onlineSession
-      ? myOnlineTurn ? "Giliran Kamu!" : `Giliran ${player.name}`
-      : null;
   // Bot tidak membuka modal kuis; hasil kuisnya diringkas jadi notifikasi singkat.
   const botNotice = !player.bot || g.paused
     ? ""
@@ -679,18 +676,33 @@ export default function App() {
             themeIndex={gameThemeIndex}
             dockOrigins={dockRects.current}
           />
-          {(g.phase === "special" || g.phase === "capture") && (
+          {g.phase === "capture" && (
             <span
               key={g.round + "-" + g.turn + "-" + g.phase}
               className="banner"
             >
-              {g.phase === "capture"
-                ? `💥 ${g.captured.join(", ")}`
-                : g.effect === "mystery"
-                  ? "🎁"
-                  : g.origin > player.pos
-                    ? "🐍"
-                    : "🪜"}
+              {`\u{1F4A5} ${g.captured.join(", ")}`}
+            </span>
+          )}
+          {g.phase === "special" && (
+            <span
+              key={g.round + "-" + g.turn + "-" + g.phase}
+              className="banner special-image-banner"
+              role="status"
+              aria-live="polite"
+            >
+              <img
+                src={g.effect === "mystery"
+                  ? notifKotakMisteri
+                  : g.origin < player.pos
+                    ? notifNaikTangga
+                    : notifTurunUlar}
+                alt={g.effect === "mystery"
+                  ? "Kotak Misteri!"
+                  : g.origin < player.pos
+                    ? "Naik tangga!"
+                    : "Turun ular!"}
+              />
             </span>
           )}
           {botNotice && (
@@ -709,7 +721,6 @@ export default function App() {
             </div>
           ))}
           <div role="status">
-            {turnStatus && <span className="banner banner-turn" aria-live="polite">{turnStatus}</span>}
             {!onlineSession && g.rollNotice && (
               <span className="banner banner-turn banner-roll">
                 {g.rollNotice}

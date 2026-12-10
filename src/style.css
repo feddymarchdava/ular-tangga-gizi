@@ -927,6 +927,28 @@ dialog a {
   padding: 7px 17px;
   animation: announce 1.15s both;
 }
+.special-image-banner {
+  display: block;
+  top: 50%;
+  width: clamp(140px, 38%, 220px);
+  max-width: 70%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: 0;
+  white-space: normal;
+  transform: translate3d(-50%, -50%, 0) scale(1);
+  animation: special-image-pop 460ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  will-change: transform, opacity;
+}
+.special-image-banner img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 14px rgb(20 35 55 / 28%));
+}
 .banner-turn {
   top: 7%;
   background: #fffaf0;
@@ -1174,6 +1196,20 @@ dialog a {
     opacity: 0;
   }
 }
+@keyframes special-image-pop {
+  0% {
+    transform: translate3d(-50%, -48%, 0) scale(0.84);
+    opacity: 0;
+  }
+  72% {
+    transform: translate3d(-50%, -50%, 0) scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-50%, -50%, 0) scale(1);
+    opacity: 1;
+  }
+}
 @keyframes pulse {
   50% {
     opacity: 0.5;
@@ -1282,6 +1318,11 @@ dialog a {
     transform: translateX(-50%);
     opacity: 0;
   }
+  .banner.special-image-banner {
+    animation: none !important;
+    transform: translate3d(-50%, -50%, 0);
+    opacity: 1;
+  }
   .banner-roll {
     opacity: 1;
   }
@@ -1290,10 +1331,7 @@ dialog a {
 .sparkles {
   animation: twinkle 0.32s ease-in-out infinite alternate;
 }
-.pod-dice-btn:enabled .die {
-  position: relative;
-}
-.pod-dice-btn:enabled .die::after {
+.pod.active .die::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -1305,6 +1343,7 @@ dialog a {
   border-top: 11px solid #ffe679;
   filter: drop-shadow(0 1px 1px #453c29);
   transform: translate(-50%, 0);
+  opacity: 1;
   animation: nudge 0.8s infinite alternate;
 }
 @keyframes twinkle {
@@ -1320,9 +1359,18 @@ dialog a {
 @keyframes nudge {
   from {
     transform: translate(-50%, 0);
+    opacity: 0.72;
   }
   to {
     transform: translate(-50%, -4px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pod.active .die::after {
+    animation: none;
+    transform: translate(-50%, -2px);
+    opacity: 1;
   }
 }
 

@@ -128,11 +128,47 @@ describe("Firebase room joining", () => {
     room.players["returning-id"]!.connected = false;
     room.game = { ...start("pass", 0, [], { forceSix: false, piecesKill: false, quizEnabled: true }), phase: "quiz", question: 7, pending: { kind: "ladder", dest: 25 }, log: ["menunggu jawaban"] };
     room.positions = [4, 1];
+    const priorPlayers = structuredClone(room.players);
+    const priorGame = structuredClone(room.game);
+    const priorPositions = [...room.positions];
     await joinRoom(created.code, "Kembali");
     const reconnected = fakeRtdb.data.get(path) as Omit<OnlineRoom, "code">;
     expect(reconnected.players["returning-id"]?.connected).toBe(true);
+    expect(reconnected.players).toEqual({
+      ...priorPlayers,
+      "returning-id": { ...priorPlayers["returning-id"], connected: true },
+    });
     expect(reconnected.game).toMatchObject({ phase: "quiz", question: 7, pending: { kind: "ladder", dest: 25 }, log: ["menunggu jawaban"] });
-    expect(reconnected.positions).toEqual([4, 1]);
+    expect(reconnected.game).toEqual(priorGame);
+    expect(reconnected.positions).toEqual(priorPositions);
+  });
+
+  it("rejects a new player from a different device after the room starts without changing room data", async () => {
+    fakeRtdb.playerIds = ["host-id", "active-id", "new-device-id"];
+    const created = await createRoom({ name: "Host", icon: 0, themeIndex: 0, quizEnabled: true, questionLevel: "all", forceSix: false });
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
+    await joinRoom(created.code, "Aktif");
+    await startRoom(created.code, created.playerId);
+
+    const path = `rooms/${created.code}`;
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
+    const before = structuredClone(fakeRtdb.data.get(path));
+    await expect(joinRoom(created.code, "Pemain Baru"))
+      .rejects.toThrow("Permainan sudah dimulai. Hanya pemain yang sebelumnya ada di room ini yang bisa masuk kembali.");
+    expect(fakeRtdb.data.get(path)).toEqual(before);
+  });
+
+  it("rejects new players from finished rooms", async () => {
+    fakeRtdb.playerIds = ["host-id", "new-device-id"];
+    const created = await createRoom({ name: "Host", icon: 0, themeIndex: 0, quizEnabled: true, questionLevel: "all", forceSix: false });
+    const path = `rooms/${created.code}`;
+    const room = fakeRtdb.data.get(path) as Omit<OnlineRoom, "code">;
+    room.status = "finished";
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
+    const before = structuredClone(room);
+    await expect(joinRoom(created.code, "Pemain Baru"))
+      .rejects.toThrow("Permainan di room ini sudah selesai.");
+    expect(fakeRtdb.data.get(path)).toEqual(before);
   });
 
   it.each([

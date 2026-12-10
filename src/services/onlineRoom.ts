@@ -28,6 +28,7 @@ export interface OnlineRoom {
   status: "waiting" | "playing" | "finished";
   config: { themeIndex: number; quizEnabled: boolean; questionLevel: QuestionLevel; forceSix: boolean };
   players: Record<string, OnlinePlayer | null>;
+  playerIds?: string[] | Record<string, boolean>;
   game?: Game;
   currentTurnIndex?: number;
   positions?: number[];
@@ -92,6 +93,12 @@ export function isOnlinePlayer(value: unknown): value is OnlinePlayer {
 }
 export function getValidRoomPlayers(players: OnlineRoom["players"] | null | undefined): OnlinePlayer[] {
   return Object.values(players ?? {}).filter(isOnlinePlayer);
+}
+function roomHasPlayerId(room: OnlineRoom, playerId: string): boolean {
+  if (isOnlinePlayer(room.players?.[playerId])) return true;
+  return Array.isArray(room.playerIds)
+    ? room.playerIds.includes(playerId)
+    : Boolean(room.playerIds && Object.hasOwn(room.playerIds, playerId));
 }
 
 export function addPlayerToRoom(
@@ -172,9 +179,24 @@ export async function joinRoom(codeInput: string, nameInput: string) {
   // A room-scoped ID lets this browser reclaim its seat after a tab/browser
   // restart, while sessionStorage IDs still distinguish new tabs by default.
   const rememberedId = storedRoomPlayerId(code);
-  const playerId = rememberedId && getValidRoomPlayers(room.players).some((person) => person.playerId === rememberedId)
+  const playerId = rememberedId && roomHasPlayerId(room, rememberedId)
     ? rememberedId
     : getPlayerId();
+  const isRegistered = roomHasPlayerId(room, playerId);
+
+  if (room.status === "playing" || room.status === "finished") {
+    if (!isRegistered) {
+      if (room.status === "playing") {
+        throw new Error("Permainan sudah dimulai. Hanya pemain yang sebelumnya ada di room ini yang bisa masuk kembali.");
+      }
+      throw new Error("Permainan di room ini sudah selesai.");
+    }
+    // Reconnect only toggles presence. Keep the player's seat, color, and game
+    // state untouched while making the disconnect notice disappear promptly.
+    rememberRoomPlayer(code, playerId);
+    await armPresence(code, playerId);
+    return { code, playerId };
+  }
 
   const attempt = addPlayerToRoom(room, playerId, nameInput);
   if (!attempt.room) {
