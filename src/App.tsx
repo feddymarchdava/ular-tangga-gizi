@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import Home from "./components/Home";
 import { useInstallApp } from "./useInstallApp";
@@ -10,6 +10,8 @@ import { SettingsModal } from "./components/SettingsModal";
 import { Particles } from "./components/Particles";
 import { ThemeDecoration } from "./components/ThemeDecoration";
 import { PawnIcon } from "./components/PawnIcon";
+import { OnlineLobby, type OnlineSession } from "./components/OnlineLobby";
+import { dispatchRoomAction, leaveRoom, subscribeRoom, watchPresence, type OnlineRoom } from "./services/onlineRoom";
 import { useGame } from "./store";
 import {
   appendHistory,
@@ -24,6 +26,7 @@ import {
   type Mode,
   type MovementSpeed,
   type Game,
+  type Action,
 } from "./engine/game";
 import bank from "./data/questions/gizi-v1.json";
 import { playSfx, syncMusic, syncSfx, type SfxKind } from "./audio";
@@ -101,9 +104,13 @@ function playTurn(
     );
 }
 export default function App() {
-  const { game: g, begin, act, home } = useGame();
+  const { game: g, begin, act: localAct, home } = useGame();
   const installApp = useInstallApp();
   const [mode, setMode] = useState<Mode | null>(null),
+    [onlineOpen, setOnlineOpen] = useState(() => new URLSearchParams(location.search).has("room")),
+    [inviteCode, setInviteCode] = useState(() => new URLSearchParams(location.search).get("room") ?? ""),
+    [onlineSession, setOnlineSession] = useState<OnlineSession | null>(null),
+    [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null),
     [showSettings, setShowSettings] = useState(false),
     [confirm, setConfirm] = useState<"home" | "restart" | null>(null),
     [turnBanner, setTurnBanner] = useState<{ id: number; text: string } | null>(
@@ -118,6 +125,26 @@ export default function App() {
   const sfxRef = useRef({ enabled: prefs.sfx, volume: prefs.sfxVolume / 100 });
   sfxRef.current = { enabled: prefs.sfx, volume: prefs.sfxVolume / 100 };
   const player = g?.players[g.turn];
+  const act = useCallback((action: Action) => {
+    if (!onlineSession) { localAct(action); return; }
+    void dispatchRoomAction(onlineSession.code, onlineSession.playerId, action, onlineSession.hostId).catch((error) => console.warn("Aksi online gagal disinkronkan.", error));
+  }, [localAct, onlineSession]);
+  const enterOnlineGame = useCallback((session: OnlineSession, room: OnlineRoom) => {
+    setOnlineSession(session);
+    setOnlineRoom(room);
+    if (room.game) useGame.setState({ game: room.game });
+    setOnlineOpen(false);
+  }, []);
+  useEffect(() => {
+    if (!onlineSession) return;
+    const stopPresence = watchPresence(onlineSession.code, onlineSession.playerId);
+    const stopRoom = subscribeRoom(onlineSession.code, (room) => {
+      if (!room) return;
+      setOnlineRoom(room);
+      if (room.game) useGame.setState({ game: room.game });
+    });
+    return () => { stopPresence(); stopRoom(); };
+  }, [onlineSession]);
   // Posisi tiap slot dok tunggu dalam koordinat papan (viewBox 0–1000), diukur
   // dari DOM agar animasi keluar dok benar-benar berangkat dari slot aslinya.
   const dockRects = useRef<Record<number, { x: number; y: number }>>({});
@@ -184,7 +211,8 @@ export default function App() {
     );
   }, [g]);
 
-  const ready = g?.phase === "ready" && !player?.bot && !g.paused;
+  const myOnlineTurn = !onlineSession || player?.playerId === onlineSession.playerId;
+  const ready = g?.phase === "ready" && !player?.bot && !g.paused && myOnlineTurn;
   const turn = g?.turn;
   const playerName = player?.name;
   const previousTurn = useRef<number | undefined>(undefined);
@@ -368,6 +396,7 @@ export default function App() {
             triggerClick();
             setMode(m);
           }}
+          onOnline={() => { triggerClick(); setOnlineOpen(true); }}
           onSettings={() => {
             triggerClick();
             setShowSettings(true);
@@ -376,6 +405,22 @@ export default function App() {
           onSound={handleToggleAudio}
           installApp={installApp}
         />
+        {onlineOpen && <OnlineLobby
+          initialCode={inviteCode}
+          themeIndex={prefs.boardTheme}
+          quizEnabled={prefs.quizEnabled}
+          questionLevel="all"
+          forceSix={prefs.forceSix}
+          onEnterGame={enterOnlineGame}
+          onSfx={triggerClick}
+          close={() => {
+            setOnlineOpen(false);
+            setInviteCode("");
+            const url = new URL(location.href);
+            url.searchParams.delete("room");
+            window.history.replaceState(null, "", url);
+          }}
+        />}
         {mode && (
           <Setup
             mode={mode}
@@ -440,6 +485,14 @@ export default function App() {
     triggerClick();
     setConfirm(null);
     begin(g.mode, g.map, g.players, g.rules);
+  }
+  function goHome() {
+    if (onlineSession) {
+      void leaveRoom(onlineSession.code, onlineSession.playerId).catch(() => undefined);
+      setOnlineSession(null);
+      setOnlineRoom(null);
+    }
+    home();
   }
 
   function renderPod(
@@ -524,6 +577,8 @@ export default function App() {
   const bottomRightIdx = g.players.length >= 4 ? 3 : null;
   const waitingPlayers = g.players.filter((p) => p.pos === 0);
   const activeTheme = boardThemes[prefs.boardTheme] ?? boardThemes[0];
+  const gameThemeIndex = onlineRoom?.config.themeIndex ?? prefs.boardTheme;
+  const gameTheme = boardThemes[gameThemeIndex] ?? activeTheme;
   // Bot tidak membuka modal kuis; hasil kuisnya diringkas jadi notifikasi singkat.
   const botNotice = !player.bot || g.paused
     ? ""
@@ -548,10 +603,10 @@ export default function App() {
         : "";
 
   return (
-    <main className="play" style={{ background: activeTheme.pageBg }}>
+    <main className="play" style={{ background: gameTheme.pageBg }}>
       <div className="play-pattern" aria-hidden="true" />
-      <ThemeDecoration kind={activeTheme.decoration} />
-      <Particles kind={activeTheme.particle} reduced={reduced} />
+      <ThemeDecoration kind={gameTheme.decoration} />
+      <Particles kind={gameTheme.particle} reduced={reduced} />
       <header className="game-head">
         <div>
           <button
@@ -559,7 +614,7 @@ export default function App() {
             className="hud-btn hud-home"
             aria-label="Beranda"
             onClick={() => {
-              pause();
+              if (!onlineSession) pause();
               setConfirm("home");
             }}
           >
@@ -600,7 +655,7 @@ export default function App() {
             )}
           </button>
         </div>
-        <button
+        {!onlineSession && <button
           type="button"
           className="hud-btn hud-pause"
           aria-label="Jeda"
@@ -610,7 +665,7 @@ export default function App() {
             <rect x="6" y="4.5" width="4.4" height="15" rx="2.2" fill="currentColor" />
             <rect x="13.6" y="4.5" width="4.4" height="15" rx="2.2" fill="currentColor" />
           </svg>
-        </button>
+        </button>}
       </header>
       <div className="minimal-stage">
         <div className="pods-row pods-top">
@@ -622,16 +677,16 @@ export default function App() {
         <div
           className="board-frame"
           style={{
-            background: activeTheme.frameBg,
-            borderColor: activeTheme.frameBorder,
-            boxShadow: `inset 0 0 0 2px ${activeTheme.frameAccent}, 0 5px ${activeTheme.frameAccent}, 0 12px 24px #15336666`,
+            background: gameTheme.frameBg,
+            borderColor: gameTheme.frameBorder,
+            boxShadow: `inset 0 0 0 2px ${gameTheme.frameAccent}, 0 5px ${gameTheme.frameAccent}, 0 12px 24px #15336666`,
           }}
         >
           <Board
             g={g}
             reduced={reduced}
             speed={prefs.speed}
-            themeIndex={prefs.boardTheme}
+            themeIndex={gameThemeIndex}
             dockOrigins={dockRects.current}
           />
           {(g.phase === "special" || g.phase === "capture") && (
@@ -659,6 +714,7 @@ export default function App() {
             </span>
           )}
           <div role="status">
+            {onlineSession && !myOnlineTurn && <span className="banner banner-turn" aria-live="polite">Menunggu giliran {player.name}...</span>}
             {g.rollNotice && (
               <span className="banner banner-turn banner-roll">
                 {g.rollNotice}
@@ -710,9 +766,9 @@ export default function App() {
         </div>
       </div>
       {!g.paused && !player.bot && ["quiz", "feedback"].includes(g.phase) && (
-        <Quiz g={g} onSfx={triggerClick} />
+        <Quiz g={g} onSfx={triggerClick} canInteract={myOnlineTurn} allowPause={!onlineSession} onAction={act} />
       )}
-      {g.paused && (
+      {(g.paused || (onlineSession && confirm === "home")) && (
         <Dialog
           title={
             confirm
@@ -733,7 +789,7 @@ export default function App() {
           {confirm ? (
             <>
               <p>Progres sesi ini akan berakhir.</p>
-              <button
+              {!onlineSession && <button
                 className="action blue full"
                 onClick={() => {
                   triggerClick();
@@ -741,7 +797,7 @@ export default function App() {
                 }}
               >
                 Kembali ke jeda
-              </button>
+              </button>}
               <button
                 className="action red full"
                 onClick={
@@ -749,7 +805,7 @@ export default function App() {
                     ? () => {
                         triggerClick();
                         setConfirm(null);
-                        home();
+                        goHome();
                       }
                     : restart
                 }
@@ -760,7 +816,7 @@ export default function App() {
           ) : (
             <>
               {pauseSettings}
-              <div className="pause-actions">
+              {!onlineSession && <div className="pause-actions">
                 <button
                   className="action blue"
                   onClick={() => {
@@ -782,7 +838,8 @@ export default function App() {
                 <button className="action green" onClick={resume}>
                   Lanjut
                 </button>
-              </div>
+              </div>}
+              {onlineSession && <button className="action red full" onClick={goHome}>Ke beranda</button>}
             </>
           )}
         </Dialog>
@@ -808,14 +865,12 @@ export default function App() {
               </small>
             </div>
           ))}
-          <button className="action green full" onClick={restart}>
-            Main lagi
-          </button>
+          {!onlineSession && <button className="action green full" onClick={restart}>Main lagi</button>}
           <button
             className="action blue full"
             onClick={() => {
               triggerClick();
-              home();
+              goHome();
             }}
           >
             Beranda

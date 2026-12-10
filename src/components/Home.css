@@ -141,7 +141,7 @@
 }
 .gh-modes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   width: min(100%, 900px);
   gap: clamp(12px, 1.7vw, 24px);
 }
@@ -334,7 +334,7 @@
     margin-bottom: 12px;
   }
   .gh-modes {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     max-width: 390px;
   }
@@ -346,14 +346,6 @@
     height: clamp(120px, 19svh, 160px);
     border-radius: 13px;
     padding: 4px 2px 7px;
-  }
-  .gh-bot {
-    grid-column: 1/-1;
-    width: 80%;
-    justify-self: center;
-  }
-  .gh-bot .gh-mode-inner {
-    height: clamp(105px, 16svh, 142px);
   }
   .gh-name {
     font-size: clamp(19px, 5vw, 25px);

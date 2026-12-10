@@ -21,6 +21,7 @@ export const defaultRules: GameRules = {
   quizEnabled: true,
 };
 export interface Player {
+  playerId?: string;
   name: string;
   icon: number;
   pos: number;

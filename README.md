@@ -13,6 +13,12 @@ npm.cmd run dev
 
 Buka alamat lokal yang ditampilkan Vite. Tekan Spasi atau Enter untuk melempar dadu, angka 1–3 untuk menjawab kuis, dan Esc untuk menjeda permainan. Pengaturan audio dan gerakan disimpan pada browser. Progres permainan berlangsung selama halaman tetap terbuka.
 
+## Mode Multiplayer Online
+
+Mode online memakai Firebase Realtime Database. Buat project Firebase dan Realtime Database, salin `.env.example` menjadi `.env.local`, lalu isi tujuh nilai `VITE_FIREBASE_*` dari konfigurasi aplikasi web Firebase (termasuk URL Realtime Database). Pastikan aturan Realtime Database mengizinkan aplikasi membaca dan menulis path `rooms`; tanpa Firebase yang terkonfigurasi, kartu **MAIN ONLINE** menampilkan petunjuk dan mode lokal tetap tersedia. Pemain tidak memakai Firebase Authentication; ID lokal disimpan di browser untuk mempertahankan identitas dan progres room saat halaman dimuat ulang.
+
+Kode undangan dapat dibuka lewat `?room=KODEROOM`. Setiap room menampung maksimal empat pemain.
+
 ## Pengujian
 
 ```powershell

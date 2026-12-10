@@ -3,6 +3,7 @@ import emblem from "../assets/emblem.webp";
 import solo from "../assets/solo.webp";
 import pass from "../assets/pass.webp";
 import bot from "../assets/bot.webp";
+import online from "../hero-main-online.png";
 import speaker from "../assets/speaker.webp";
 import settings from "../assets/settings.webp";
 import { Dialog } from "./Dialog";
@@ -13,6 +14,7 @@ type HomeMode = "solo" | "pass" | "bot";
 
 interface Props {
   onMode: (mode: HomeMode) => void;
+  onOnline: () => void;
   onSettings: () => void;
   sound: boolean;
   onSound: () => void;
@@ -25,7 +27,7 @@ const modes = [
   { id: "bot", title: "Lawan Komputer", caption: "Kamu vs Bot Gizi", art: bot },
 ] as const;
 
-export default function Home({ onMode, onSettings, sound, onSound, installApp }: Props) {
+export default function Home({ onMode, onOnline, onSettings, sound, onSound, installApp }: Props) {
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [showPreviewNotice, setShowPreviewNotice] = useState(false);
   const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
@@ -70,6 +72,13 @@ export default function Home({ onMode, onSettings, sound, onSound, installApp }:
               </span>
             </button>
           ))}
+          <button className="gh-mode gh-online" onClick={onOnline}>
+            <span className="gh-mode-inner">
+              <img className="gh-character" src={online} alt="" />
+              <span className="gh-name">Main Online</span>
+              <span className="gh-caption">2–4 pemain real-time</span>
+            </span>
+          </button>
         </section>
         {installApp && (
           <button

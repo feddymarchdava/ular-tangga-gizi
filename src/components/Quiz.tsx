@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import bank from "../data/questions/gizi-v1.json";
-import { type Game } from "../engine/game";
+import { type Action, type Game } from "../engine/game";
 import { useGame } from "../store";
 import { Dialog } from "./Dialog";
 const pictures: Record<string, string> = {
@@ -15,8 +15,9 @@ const pictures: Record<string, string> = {
   aktivitas: "🚴",
   kebiasaan: "🥗",
 };
-export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
-  const act = useGame((s) => s.act),
+export function Quiz({ g, onSfx, canInteract = true, allowPause = true, onAction }: { g: Game; onSfx?: () => void; canInteract?: boolean; allowPause?: boolean; onAction?: (action: Action) => void }) {
+  const storeAct = useGame((s) => s.act),
+    act = onAction ?? storeAct,
     q = bank.questions[g.question],
     p = g.players[g.turn],
     pending = g.pending,
@@ -49,7 +50,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
     const tick = () => {
       const t = Date.now();
       setNow(t);
-      if (t >= g.deadline) act({ type: "answer", choice: -1 });
+      if (canInteract && t >= g.deadline) act({ type: "answer", choice: -1 });
     };
     tick();
     const timer = setInterval(tick, 100);
@@ -58,17 +59,17 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
     };
-  }, [g.deadline, act, feedback]);
+  }, [g.deadline, act, feedback, canInteract]);
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (!e.repeat && !feedback && !p.bot && /^[123]$/.test(e.key)) {
+      if (!e.repeat && canInteract && !feedback && !p.bot && /^[123]$/.test(e.key)) {
         e.preventDefault();
         act({ type: "answer", choice: +e.key - 1 });
       }
     }
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [p.bot, feedback, act]);
+  }, [p.bot, feedback, act, canInteract]);
   const seconds = Math.min(
     30,
     Math.max(0, Math.ceil((g.deadline - now) / 1000)),
@@ -82,7 +83,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
         <span className="quiz-player-pill">
           {p.name} · Petak {feedback ? g.origin : p.pos}
         </span>
-        <button
+        {allowPause && canInteract && <button
           className="pill"
           onClick={() => {
             onSfx?.();
@@ -90,7 +91,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
           }}
         >
           Ⅱ Jeda
-        </button>
+        </button>}
       </div>
       {!feedback && context && <p className="quiz-context">{context}</p>}
       {!feedback && (
@@ -121,7 +122,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
                   : "muted"
                 : ""
             }`}
-            disabled={feedback || p.bot}
+            disabled={feedback || p.bot || !canInteract}
             onClick={() => act({ type: "answer", choice: i })}
           >
             <b>
@@ -134,6 +135,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
         ))}
       </div>
       {p.bot && !feedback && <p role="status">Bot sedang menjawab kuis…</p>}
+      {!canInteract && !feedback && <p role="status">Menunggu giliran {p.name}...</p>}
       {feedback && (
         <>
           <div
@@ -150,7 +152,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
             <p>{q.explanation}</p>
             {outcome && <p className="quiz-outcome">{outcome}</p>}
           </div>
-          <button
+          {canInteract && <button
             className="action green full"
             onClick={() => {
               onSfx?.();
@@ -158,7 +160,7 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
             }}
           >
             Lanjutkan
-          </button>
+          </button>}
         </>
       )}
     </Dialog>
