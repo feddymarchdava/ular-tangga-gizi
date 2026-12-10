@@ -6,6 +6,7 @@ import bot from "../assets/bot.webp";
 import speaker from "../assets/speaker.webp";
 import settings from "../assets/settings.webp";
 import { Dialog } from "./Dialog";
+import { IS_INSTALL_UNLOCKED } from "../useInstallApp";
 import "./Home.css";
 
 type HomeMode = "solo" | "pass" | "bot";
@@ -26,6 +27,7 @@ const modes = [
 
 export default function Home({ onMode, onSettings, sound, onSound, installApp }: Props) {
   const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [showPreviewNotice, setShowPreviewNotice] = useState(false);
   const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
@@ -74,6 +76,11 @@ export default function Home({ onMode, onSettings, sound, onSound, installApp }:
             className="gh-install"
             type="button"
             onClick={async () => {
+              // Mode preview: fitur install dikunci, cukup tampilkan pemberitahuan.
+              if (!IS_INSTALL_UNLOCKED) {
+                setShowPreviewNotice(true);
+                return;
+              }
               if (!(await installApp())) setShowInstallHelp(true);
             }}
           >
@@ -112,6 +119,27 @@ export default function Home({ onMode, onSettings, sound, onSound, installApp }:
           </button>
         )}
       </div>
+      {showPreviewNotice && (
+        <Dialog
+          title="Versi Uji Coba (Preview)"
+          close={() => setShowPreviewNotice(false)}
+        >
+          <p className="gh-help-lead">
+            Fitur unduh dan pasang aplikasi ke perangkat belum tersedia pada versi
+            saat ini. Silakan perbarui ke versi penuh untuk mengakses fitur Install
+            Aplikasi (Mode Offline).
+          </p>
+          <div className="gh-preview-status">
+            <span className="gh-preview-badge">Status: Versi Preview</span>
+          </div>
+          <button
+            className="action green full gh-preview-ok"
+            onClick={() => setShowPreviewNotice(false)}
+          >
+            Mengerti
+          </button>
+        </Dialog>
+      )}
       {showInstallHelp && (
         <Dialog title="Install Ular Tangga Gizi" close={() => setShowInstallHelp(false)}>
           <p className="gh-help-lead">

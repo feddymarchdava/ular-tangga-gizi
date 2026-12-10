@@ -38,15 +38,27 @@ Beranda punya tombol pil **INSTALL APLIKASI** tepat di bawah kartu *Lawan Komput
 - Tombol otomatis disembunyikan bila game sudah berjalan sebagai aplikasi
   ter-install (`display-mode: standalone`).
 
+### Mode Preview (fitur install dikunci sementara)
+
+Konstanta `IS_INSTALL_UNLOCKED` di `src/useInstallApp.ts` bernilai `false` pada
+versi ini. Selama bernilai `false`, tombol **INSTALL APLIKASI** tidak memicu
+dialog install browser, melainkan menampilkan modal *Versi Uji Coba (Preview)*
+dengan tombol **Mengerti**. Seluruh logika `beforeinstallprompt` tetap aktif;
+ubah konstanta tersebut menjadi `true` untuk mengaktifkan kembali alur install
+PWA penuh. Semua mode bermain (Solo, Pass N Play, Lawan Komputer, kuis, dan
+Kotak Misteri) tetap berjalan normal di browser.
+
 Service Worker menyimpan `index.html`, seluruh JS/CSS hasil build, semua gambar
 (pion PNG, logo, tema papan), dan berkas audio, sehingga game tetap terbuka dan
 bisa dimainkan saat HP offline / mode pesawat. Setelah build pertama, buka game
 sekali dengan internet agar cache terisi.
 
 `manifest.webmanifest` memakai `start_url: "/"`, `display: "standalone"`, warna
-tema biru `#1244b5`, dan ikon `public/icons/gizi-192.png` + `gizi-512.png`.
-Kedua PNG dibuat otomatis oleh `build/pwaIcons.ts` setiap `npm run dev` atau
-`npm run build`, jadi tidak perlu menyiapkan berkas biner manual.
+tema biru `#1244b5`, dan ikon `public/icons/icon-192.png` + `icon-512.png`.
+Favicon (`favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`) serta
+`apple-touch-icon.png` juga disajikan dari `public/icons/`. `build/pwaIcons.ts`
+hanya menjadi cadangan: ikon dibuat otomatis saat `npm run dev` / `npm run build`
+bila berkas tersebut belum ada, dan berkas yang sudah tersedia tidak ditimpa.
 
 Untuk menguji penyimpanan offline secara lokal:
 

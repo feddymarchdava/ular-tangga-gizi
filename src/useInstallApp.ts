@@ -6,6 +6,17 @@ import {
 } from "./installPrompt";
 
 /**
+ * Kunci sementara fitur "INSTALL APLIKASI" (mode preview / versi terbatas).
+ *
+ * Selama bernilai `false`, tombol Install di beranda tidak memicu dialog install
+ * browser: beranda menampilkan pemberitahuan "Versi Uji Coba (Preview)".
+ * Ubah menjadi `true` untuk mengaktifkan alur install PWA penuh. Seluruh logika
+ * `beforeinstallprompt` di `installPrompt.ts` tetap berjalan, sehingga fitur ini
+ * siap dipakai kembali tanpa perubahan kode lain.
+ */
+export const IS_INSTALL_UNLOCKED = false;
+
+/**
  * Tombol "Install Aplikasi" hanya tampil bila game belum berjalan sebagai
  * aplikasi ter-install (`display-mode: standalone`).
  *

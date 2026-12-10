@@ -412,9 +412,23 @@ export async function buildIconPng(size: number): Promise<Uint8Array> {
   return encodePng(size, renderIcon(size));
 }
 
+/** Cek keberadaan berkas tanpa bergantung pada `@types/node`. */
+async function fileExists(path: string): Promise<boolean> {
+  const { readFile } = await import("node:fs/promises");
+  try {
+    await readFile(path);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Tulis ikon 192 & 512 ke `<publicDir>/icons/`.
- * Dipanggil plugin Vite sehingga berkas PNG selalu ada sebelum build selesai.
+ * Pastikan `icons/icon-192.png` & `icons/icon-512.png` tersedia di `<publicDir>`.
+ *
+ * Ikon resmi kini berupa berkas statis di `public/icons/`, jadi generator hanya
+ * menjadi cadangan: berkas yang sudah ada tidak pernah ditimpa. Dipanggil plugin
+ * Vite agar build tetap berjalan walau ikon belum disalin ke folder publik.
  */
 export async function writePwaIcons(publicDir: string): Promise<string[]> {
   if (!publicDir) return [];
@@ -423,8 +437,10 @@ export async function writePwaIcons(publicDir: string): Promise<string[]> {
   await mkdir(folder, { recursive: true });
   const written: string[] = [];
   for (const size of ICON_SIZES) {
-    await writeFile(`${folder}/gizi-${size}.png`, await buildIconPng(size));
-    written.push(`icons/gizi-${size}.png`);
+    const target = `${folder}/icon-${size}.png`;
+    if (await fileExists(target)) continue;
+    await writeFile(target, await buildIconPng(size));
+    written.push(`icons/icon-${size}.png`);
   }
   return written;
 }

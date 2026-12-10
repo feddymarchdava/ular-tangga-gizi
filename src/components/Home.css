@@ -288,6 +288,26 @@
   margin: 0 0 10px;
   font-weight: 600;
 }
+.gh-preview-status {
+  margin: 0 0 4px;
+}
+.gh-preview-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid #b9d7e6;
+  background: #e8f6fb;
+  color: #235b78;
+  font-family: "Inter Variable", Inter, Arial, sans-serif;
+  font-size: clamp(11px, 2.9vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+/* Tombol di dalam dialog beranda: kembalikan warna teks `.action` yang
+   tertimpa aturan `color: inherit` milik `.gizi-home button`. */
+.gizi-home .gh-preview-ok {
+  color: #ffffff;
+}
 @media (min-width: 621px) {
   .gizi-home {
     --gh-hud-top: 20px;

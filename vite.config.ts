@@ -3,7 +3,15 @@ import tailwind from "@tailwindcss/vite";
 import { writePwaIcons } from "./build/pwaIcons";
 
 /** Berkas di `public/` yang ikut disimpan Service Worker untuk mode offline. */
-const PUBLIC_ASSETS = ["manifest.webmanifest", "icons/gizi-192.png", "icons/gizi-512.png"];
+const PUBLIC_ASSETS = [
+  "manifest.webmanifest",
+  "icons/favicon.ico",
+  "icons/favicon-16x16.png",
+  "icons/favicon-32x32.png",
+  "icons/apple-touch-icon.png",
+  "icons/icon-192.png",
+  "icons/icon-512.png",
+];
 
 let publicDir = "";
 
@@ -20,8 +28,8 @@ export default defineConfig({
   plugins: [
     tailwind(),
     {
-      // Ikon PWA dibuat ulang setiap kali dev/build berjalan sehingga
-      // `public/icons/gizi-*.png` selalu tersedia dan ukurannya tepat.
+      // Ikon resmi ada di `public/icons/`; generator hanya mengisi berkas yang
+      // belum tersedia sehingga ikon baru tidak pernah ditimpa saat build.
       name: "gizi-pwa-icons",
       configResolved(config) {
         publicDir = config.publicDir;
