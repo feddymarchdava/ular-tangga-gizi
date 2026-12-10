@@ -5,7 +5,7 @@ import { boardThemes } from "../data/boardThemes";
 import type { QuestionLevel } from "../engine/game";
 import {
   changeRoomColor, createRoom, joinRoom, leaveRoom, onlineAvailable, readRoom, watchPresence,
-  getValidRoomPlayers, PAWN_COLORS, startRoom, subscribeRoom, updateRoomConfig, type OnlineRoom,
+  getValidRoomPlayers, normalizeRoom, PAWN_COLORS, startRoom, subscribeRoom, updateRoomConfig, type OnlineRoom,
 } from "../services/onlineRoom";
 
 export interface OnlineSession { code: string; playerId: string; hostId: string }
@@ -23,7 +23,7 @@ interface Props {
 export function OnlineLobby({ close, initialCode = "", themeIndex, quizEnabled, questionLevel, forceSix, onEnterGame, onSfx }: Props) {
   const [tab, setTab] = useState<"create" | "join">(initialCode ? "join" : "create");
   const [name, setName] = useState("");
-  const [code, setCode] = useState(initialCode);
+  const [code, setCode] = useState(() => normalizeRoom(initialCode));
   const [room, setRoom] = useState<OnlineRoom | null>(null);
   const [session, setSession] = useState<OnlineSession | null>(null);
   const [icon, setIcon] = useState(0);
@@ -99,7 +99,7 @@ export function OnlineLobby({ close, initialCode = "", themeIndex, quizEnabled, 
           })}>{busy ? "Membuat room…" : "Buat Room"}</button>
         </> : <>
           <label className="online-field">Kode room
-            <input className="online-code-input" value={code} maxLength={6} placeholder="ABC234" autoCapitalize="characters" onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))} />
+            <input className="online-code-input" value={code} maxLength={6} placeholder="ABC234" autoCapitalize="characters" onChange={(e) => setCode(normalizeRoom(e.target.value))} />
           </label>
           <button className="action blue full" disabled={!available || busy} onClick={() => perform(async () => {
             const result = await joinRoom(code, name);

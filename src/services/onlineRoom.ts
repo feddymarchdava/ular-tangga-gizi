@@ -42,7 +42,7 @@ function database() {
   return realtimeDatabase;
 }
 export function onlineAvailable() { return firebaseConfigured && Boolean(realtimeDatabase); }
-export function normalizeRoom(code: string) { return code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); }
+export function normalizeRoom(code: string) { return code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); }
 export function getPlayerId() { return getOrCreatePlayerId(); }
 
 export function isOnlinePlayer(value: unknown): value is OnlinePlayer {
@@ -76,8 +76,8 @@ export function addPlayerToRoom(
   if (room.status !== "waiting") return { room: null, reason: "not-waiting" };
   if (people.length >= 4) return { room: null, reason: "full" };
 
-  const usedIcons = new Set(people.map((person) => person.icon));
-  const icon = PAWN_COLORS.findIndex((_, i) => !usedIcons.has(i));
+  const usedColors = new Set(people.map((person) => PAWN_COLORS[person.icon]).filter((color): color is string => Boolean(color)));
+  const icon = PAWN_COLORS.findIndex((color) => !usedColors.has(color));
   if (icon < 0) return { room: null, reason: "no-colors" };
   const usedSeats = new Set(people.map((person) => person.seat));
   const seat = [0, 1, 2, 3].find((candidate) => !usedSeats.has(candidate));
@@ -128,24 +128,56 @@ export async function createRoom(args: {
 export async function joinRoom(codeInput: string, nameInput: string) {
   const db = database(), code = normalizeRoom(codeInput), playerId = getPlayerId();
   if (code.length !== 6) throw new Error("Masukkan kode room 6 karakter.");
-  let joined: OnlineRoom | null = null;
-  const result = await runTransaction(ref(db, `rooms/${code}`), (room: OnlineRoom | null) => {
-    const attempt = addPlayerToRoom(room, playerId, nameInput);
-    joined = attempt.room;
-    return attempt.room ?? undefined;
-  });
-  if (!result.committed || !joined) {
-    const existing = (await get(ref(db, `rooms/${code}`))).val() as OnlineRoom | null;
-    if (!existing) throw new Error("Room tidak ditemukan.");
-    if (getValidRoomPlayers(existing.players).some((person) => person.playerId === playerId)) {
-      joined = existing;
-    } else if (existing.status !== "waiting") throw new Error("Permainan room ini sudah dimulai.");
-    else if (getValidRoomPlayers(existing.players).length >= 4) throw new Error("Room penuh. Maksimal 4 pemain.");
-    else throw new Error("Tidak ada warna bidak yang tersedia di room ini.");
-    if (!joined) throw new Error("Gagal masuk kembali ke room.");
+  const roomRef = ref(db, `rooms/${code}`);
+  let joined = false;
+  let failure: "missing" | "not-waiting" | "full" | "no-colors" | undefined;
+
+  // Warm the local RTDB cache before transacting. The first transaction callback
+  // can still receive null while Firebase hydrates its local view; retry after
+  // reading the server snapshot instead of interpreting that callback as full.
+  const initial = await get(roomRef);
+  if (!initial.exists()) throw new Error("Room tidak ditemukan.");
+
+  for (let attemptNumber = 0; attemptNumber < 3; attemptNumber++) {
+    joined = false;
+    failure = undefined;
+    const result = await runTransaction(roomRef, (room: OnlineRoom | null) => {
+      // Firebase may rerun the updater with a different snapshot. Never carry
+      // a prior iteration's success or error into this invocation.
+      joined = false;
+      failure = undefined;
+      if (room === null) { failure = "missing"; return undefined; }
+      const attempt = addPlayerToRoom(room, playerId, nameInput);
+      if (!attempt.room) { failure = attempt.reason; return undefined; }
+      joined = true;
+      return attempt.room;
+    });
+    if (result.committed && joined) {
+      await armPresence(code, playerId);
+      return { code, playerId };
+    }
+
+    const latestSnapshot = await get(roomRef);
+    const latest = latestSnapshot.val() as OnlineRoom | null;
+    if (!latest) throw new Error("Room tidak ditemukan.");
+    const currentPlayer = getValidRoomPlayers(latest.players).find((person) => person.playerId === playerId);
+    if (currentPlayer) {
+      await update(ref(db, `rooms/${code}/players/${playerId}`), { connected: true });
+      await armPresence(code, playerId);
+      return { code, playerId };
+    }
+
+    // Retry if a null transaction snapshot raced with an existing server room,
+    // or Firebase reran/aborted its updater while the room still has capacity.
+    const latestAttempt = addPlayerToRoom(latest, playerId, nameInput);
+    if (latestAttempt.room && attemptNumber < 2) continue;
+    failure = latestAttempt.reason ?? failure;
+    if (failure === "not-waiting") throw new Error("Permainan room ini sudah dimulai.");
+    if (failure === "full") throw new Error("Room penuh. Maksimal 4 pemain.");
+    if (failure === "no-colors") throw new Error("Tidak ada warna bidak yang tersedia di room ini.");
+    throw new Error("Gagal masuk ke room. Coba lagi.");
   }
-  await armPresence(code, playerId);
-  return { code, playerId };
+  throw new Error("Gagal masuk ke room. Coba lagi.");
 }
 
 export function subscribeRoom(code: string, callback: (room: OnlineRoom | null) => void): Unsubscribe {
@@ -176,7 +208,8 @@ export async function changeRoomColor(code: string, playerId: string, icon: numb
   const result = await runTransaction(ref(database(), `rooms/${code}/players`), (players: OnlineRoom["players"] | null) => {
     const person = players?.[playerId];
     if (!isOnlinePlayer(person)) return;
-    if (getValidRoomPlayers(players).some((other) => other.playerId !== playerId && other.icon === icon)) return;
+    const selectedColor = PAWN_COLORS[icon];
+    if (getValidRoomPlayers(players).some((other) => other.playerId !== playerId && PAWN_COLORS[other.icon] === selectedColor)) return;
     return { ...players, [playerId]: { ...person, icon } };
   });
   if (!result.committed) throw new Error("Warna itu sudah dipakai pemain lain.");
