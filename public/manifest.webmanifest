@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "Ular Tangga Gizi",
+  "short_name": "Ular Tangga Gizi",
+  "description": "Main ular tangga dan jawab kuis gizi sendiri, bersama teman, atau melawan Bot Gizi.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "minimal-ui"],
+  "orientation": "portrait",
+  "background_color": "#1048b0",
+  "theme_color": "#1244b5",
+  "categories": ["games", "education"],
+  "icons": [
+    { "src": "icons/gizi-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/gizi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/gizi-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
+

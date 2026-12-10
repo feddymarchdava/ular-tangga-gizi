@@ -33,6 +33,74 @@ const rainbowRungs = [
   "#9333ea",
 ];
 
+/**
+ * Ikon Kotak Misteri: kotak hadiah bertanda "?" di pojok kanan atas petak.
+ * Total jejak ±27×27 (±27% petak 100), berupa piringan terang + kotak oranye
+ * cerah agar tetap terbaca di semua 7 tema papan tanpa menutupi angka tengah.
+ */
+function MysteryBoxIcon({ x, y }: { x: number; y: number }) {
+  return (
+    <g
+      className="mystery-box"
+      transform={`translate(${x} ${y})`}
+      pointerEvents="none"
+      aria-hidden="true"
+    >
+      {/* piringan terang agar ikon cerah tetap terlihat di semua tema */}
+      <rect
+        x="-13.5"
+        y="-13.5"
+        width="27"
+        height="27"
+        rx="6.5"
+        fill="#fffef8"
+        opacity="0.9"
+      />
+      {/* badan kotak hadiah */}
+      <rect
+        x="-11"
+        y="-5"
+        width="22"
+        height="18"
+        rx="4"
+        fill="#ff9f1c"
+        stroke="#7c3f00"
+        strokeWidth="2"
+      />
+      {/* tutup kotak lebih terang */}
+      <rect x="-11" y="-5" width="22" height="6.5" rx="3" fill="#ffd166" />
+      {/* busur pita di atas kotak */}
+      <path
+        d="M0 -5.5 C -1.5 -10.5 -7 -12 -7 -8 C -7 -5.5 -3.5 -5 0 -5.5 Z"
+        fill="#ffe08a"
+        stroke="#7c3f00"
+        strokeWidth="1.4"
+      />
+      <path
+        d="M0 -5.5 C 1.5 -10.5 7 -12 7 -8 C 7 -5.5 3.5 -5 0 -5.5 Z"
+        fill="#ffe08a"
+        stroke="#7c3f00"
+        strokeWidth="1.4"
+      />
+      {/* tanda tanya putih dengan garis tepi cokelat */}
+      <text
+        x="0"
+        y="9"
+        textAnchor="middle"
+        fontSize="13.5"
+        fontWeight="900"
+        fill="#ffffff"
+        stroke="#7c3f00"
+        strokeWidth="2.2"
+        paintOrder="stroke"
+        fontFamily='"Fredoka Variable", Fredoka, "Trebuchet MS", sans-serif'
+      >
+        ?
+      </text>
+    </g>
+  );
+}
+
 function Ladder({
   from,
   to,
@@ -266,9 +334,12 @@ function Ladder({
 export const MapArt = memo(function MapArt({
   index,
   themeIndex,
+  showMystery = false,
 }: {
   index: number;
   themeIndex: number;
+  /** Kotak Misteri hanya digambar saat mode kuis/pertanyaan aktif. */
+  showMystery?: boolean;
 }) {
   const map = maps[index];
   const theme = boardThemes[themeIndex] ?? boardThemes[0];
@@ -349,6 +420,13 @@ export const MapArt = memo(function MapArt({
         boardIndex={index}
         snakeFilter={theme.snakeFilter}
       />
+      {/* Kotak Misteri digambar setelah angka, tangga & ular — namun sebelum
+          bidak — supaya berada di atas warna kotak & angka tanpa menutupi pion. */}
+      {showMystery &&
+        map.mystery.map((cell) => {
+          const p = center(cell);
+          return <MysteryBoxIcon key={cell} x={p.x + 31.5} y={p.y - 31.5} />;
+        })}
       {/* Badge finish dipindah ke sudut kotak 100 agar angka 100 tetap di tengah. */}
       <g className="finish-badge">
         <rect
@@ -597,7 +675,11 @@ export function Board({
       role="img"
       aria-label={`Papan ${maps[g.map].name}, 100 petak`}
     >
-      <MapArt index={g.map} themeIndex={themeIndex} />
+      <MapArt
+        index={g.map}
+        themeIndex={themeIndex}
+        showMystery={g.rules.quizEnabled}
+      />
       {current.pos >= 1 &&
         (g.phase === "step" ||
           g.phase === "feedback" ||

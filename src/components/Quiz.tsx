@@ -21,21 +21,27 @@ export function Quiz({ g, onSfx }: { g: Game; onSfx?: () => void }) {
     p = g.players[g.turn],
     pending = g.pending,
     feedback = g.phase === "feedback";
-  // Konteks singkat mengapa kuis muncul: menahan naik tangga / turun ular.
+  // Konteks singkat mengapa kuis muncul: menahan naik tangga / turun ular / Kotak Misteri.
   const context =
     !feedback && pending
       ? pending.kind === "ladder"
         ? "🪜 Jawab benar untuk naik tangga!"
-        : "🐍 Jawab benar agar selamat dari ular!"
+        : pending.kind === "snake"
+          ? "🐍 Jawab benar agar selamat dari ular!"
+          : "🎁 Kotak Misteri! Jawab benar maju +2 kotak, salah mundur 2 kotak."
       : null;
   const outcome = pending
-    ? pending.kind === "ladder"
+    ? pending.kind === "mystery"
       ? g.result === "correct"
-        ? `Kamu naik tangga ke petak ${pending.dest}.`
-        : `Kamu batal naik dan tetap di petak ${g.origin}.`
-      : g.result === "correct"
-        ? `Kamu selamat dari ular dan tetap di petak ${g.origin}.`
-        : `Kamu turun ke petak ${pending.dest}.`
+        ? `Kamu maju +2 kotak ke petak ${Math.min(100, g.origin + 2)}.`
+        : `Kamu mundur 2 kotak ke petak ${Math.max(1, g.origin - 2)}.`
+      : pending.kind === "ladder"
+        ? g.result === "correct"
+          ? `Kamu naik tangga ke petak ${pending.dest}.`
+          : `Kamu batal naik dan tetap di petak ${g.origin}.`
+        : g.result === "correct"
+          ? `Kamu selamat dari ular dan tetap di petak ${g.origin}.`
+          : `Kamu turun ke petak ${pending.dest}.`
     : null;
   const [now, setNow] = useState(Date.now);
   useEffect(() => {

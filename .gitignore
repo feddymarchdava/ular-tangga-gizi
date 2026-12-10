@@ -9,3 +9,5 @@ dist
 test-results
 tmp-pawn-preview.png
 _pdf_dump.txt
+.env.local
+.env*.local

@@ -444,10 +444,13 @@ export function SettingsModal({
                 </li>
                 {prefs.quizEnabled && (
                   <li>
-                    Jawab kuis gizi dalam 30 detik sebelum naik tangga atau turun ular.
+                    Jawab kuis gizi dalam 30 detik sebelum naik tangga, turun
+                    ular, atau saat mendarat di Kotak Misteri (benar maju +2,
+                    salah mundur 2 kotak).
                   </li>
                 )}
-                <li>Pemain pertama yang mencapai petak 100 menang.</li>
+                <li>Angka 6 memberi satu lemparan lagi setelah bidak selesai bergerak.</li>
+                <li>Untuk menang, hasil dadu harus tepat membawa bidak ke petak 100. Jika langkah berlebih, bidak tetap di tempat dan giliran berakhir, termasuk saat mendapat angka 6.</li>
               </ol>
             </div>
             <div className="sm-footer">

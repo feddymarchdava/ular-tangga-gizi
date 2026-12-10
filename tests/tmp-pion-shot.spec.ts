@@ -1,8 +1,8 @@
 import { test, expect } from "@playwright/test";
 
 // Verifikasi visual sementara: ukuran pion setelah dikecilkan (1 pion & 4 pion
-// bertumpuk di petak yang sama). Pakai Wajib Dadu 6 + dadu selalu 6 agar keempat
-// bidak keluar dok ke Kotak 1 dan bertumpuk di petak yang sama.
+// bertumpuk di petak yang sama). Tiap pemain melempar 6 untuk keluar dok ke
+// Kotak 1, lalu 1 untuk maju ke Kotak 2 dan menyerahkan giliran.
 test.use({ reducedMotion: "no-preference" });
 
 test("shot pion: 1 pion lalu 4 pion bertumpuk", async ({ page }) => {
@@ -11,7 +11,6 @@ test("shot pion: 1 pion lalu 4 pion bertumpuk", async ({ page }) => {
     localStorage.setItem("utg-quiz", "false");
     localStorage.setItem("utg-sfx", "false");
     localStorage.setItem("utg-music", "false");
-    Math.random = () => 0.99; // selalu dadu 6
   });
   await page.setViewportSize({ width: 430, height: 900 });
   await page.goto("/");
@@ -21,26 +20,19 @@ test("shot pion: 1 pion lalu 4 pion bertumpuk", async ({ page }) => {
   await page.getByLabel("Jumlah").selectOption("4");
   await page.getByRole("button", { name: "Mulai bermain" }).click();
 
-  // 1) Giliran pertama: hanya 1 pion di Kotak 1.
-  await page.getByRole("button", { name: /Lempar dadu/ }).click();
-  await page.waitForTimeout(1600);
-  await page.locator("svg.board").screenshot({ path: "test-results/pion-single.png" });
-  // 2) Lempar dadu berulang sampai keempat pion berada di petak yang sama.
-  const report = () =>
-    page.evaluate(() =>
-      Array.from(document.querySelectorAll("svg.board g[aria-label*='petak']"))
-        .map((g) => g.getAttribute("aria-label") ?? "")
-        .map((s) => Number(/petak (\d+)/.exec(s)?.[1] ?? 0)),
-    );
-  let positions: number[] = [];
-  for (let i = 0; i < 20; i++) {
-    await page.getByRole("button", { name: /Lempar dadu/ }).click();
-    await page.waitForTimeout(1600);
-    positions = await report();
-    console.log(`klik ${i + 2}:`, JSON.stringify(positions));
-    if (positions.length === 4 && new Set(positions).size === 1) break;
+  const dice = page.getByRole("button", { name: /Lempar dadu/ });
+  const board = page.locator("svg.board");
+  for (let i = 0; i < 8; i++) {
+    await page.evaluate((die) => { Math.random = () => (die - 0.5) / 6; }, i % 2 === 0 ? 6 : 1);
+    await dice.click();
+    await expect(dice).toBeEnabled();
+    if (i === 0) {
+      await expect(board.locator('g[aria-label$="petak 1"]')).toHaveCount(1);
+      await board.screenshot({ path: "test-results/pion-single.png" });
+    }
   }
-  await page.locator("svg.board").screenshot({ path: "test-results/pion-stack4.png" });
+  await expect(board.locator('g[aria-label$="petak 2"]')).toHaveCount(4);
+  await board.screenshot({ path: "test-results/pion-stack4.png" });
 
   // Ukuran pion relatif terhadap kotak (SVG 1000 unit, 1 kotak = 100 unit).
   const sizes = await page.evaluate(() => {

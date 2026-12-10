@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { useReducedMotion } from "motion/react";
 import Home from "./components/Home";
+import { useInstallApp } from "./useInstallApp";
 import { Setup } from "./components/Setup";
 import { Quiz } from "./components/Quiz";
 import { Board, delayFor } from "./components/Board";
@@ -83,10 +84,12 @@ function playTurn(
   if (g.phase === "quiz" && bot)
     return setTimeout(() => {
       const correct = bank.questions[g.question].correctIndex;
+      // Kotak Misteri memakai peluang benar 65% (tangga/ular tetap 70%).
+      const chance = g.pending?.kind === "mystery" ? 0.65 : 0.7;
       act({
         type: "answer",
         choice:
-          Math.random() < 0.7
+          Math.random() < chance
             ? correct
             : (correct + 1 + Math.floor(Math.random() * 2)) % 3,
       });
@@ -99,6 +102,7 @@ function playTurn(
 }
 export default function App() {
   const { game: g, begin, act, home } = useGame();
+  const installApp = useInstallApp();
   const [mode, setMode] = useState<Mode | null>(null),
     [showSettings, setShowSettings] = useState(false),
     [confirm, setConfirm] = useState<"home" | "restart" | null>(null),
@@ -181,22 +185,24 @@ export default function App() {
   }, [g]);
 
   const ready = g?.phase === "ready" && !player?.bot && !g.paused;
-  const previousTurn = useRef<number | null>(null);
+  const turn = g?.turn;
+  const playerName = player?.name;
+  const previousTurn = useRef<number | undefined>(undefined);
   useEffect(() => {
-    if (!g) {
-      previousTurn.current = null;
+    const before = previousTurn.current;
+    previousTurn.current = turn;
+    if (turn === undefined) {
+      setTurnBanner(null);
       return;
     }
-    const before = previousTurn.current;
-    previousTurn.current = g.turn;
-    if (before === null || before === g.turn) return;
+    if (before === undefined || before === turn) return;
     setTurnBanner({
       id: Date.now(),
-      text: `Giliran ${g.players[g.turn].name}!`,
+      text: `Giliran ${playerName}!`,
     });
     const timer = setTimeout(() => setTurnBanner(null), 1400);
     return () => clearTimeout(timer);
-  }, [g]);
+  }, [turn, playerName]);
   useEffect(() => {
     if (!g) return;
     const timer = playTurn(g, reduced, prefs.speed, act);
@@ -368,6 +374,7 @@ export default function App() {
           }}
           sound={anyAudio}
           onSound={handleToggleAudio}
+          installApp={installApp}
         />
         {mode && (
           <Setup
@@ -521,17 +528,23 @@ export default function App() {
   const botNotice = !player.bot || g.paused
     ? ""
     : g.phase === "quiz"
-      ? `🤖 ${player.name} sedang menjawab kuis…`
+      ? g.pending?.kind === "mystery"
+        ? `🎁 ${player.name} membuka Kotak Misteri…`
+        : `🤖 ${player.name} sedang menjawab kuis…`
       : g.phase === "feedback"
-        ? g.result === "correct"
-          ? g.pending?.kind === "snake"
-            ? `✅ ${player.name} benar · selamat dari ular!`
-            : `✅ ${player.name} benar · naik tangga!`
-          : `❌ ${player.name} ${g.result === "timeout" ? "kehabisan waktu" : "menjawab salah"} · ${
-              g.pending?.kind === "snake"
-                ? "turun ular!"
-                : "batal naik tangga."
-            }`
+        ? g.pending?.kind === "mystery"
+          ? g.result === "correct"
+            ? `✅ ${player.name} menjawab benar di Kotak Misteri! Maju +2 kotak`
+            : `❌ ${player.name} ${g.result === "timeout" ? "kehabisan waktu" : "menjawab salah"} di Kotak Misteri! Mundur 2 kotak`
+          : g.result === "correct"
+            ? g.pending?.kind === "snake"
+              ? `✅ ${player.name} benar · selamat dari ular!`
+              : `✅ ${player.name} benar · naik tangga!`
+            : `❌ ${player.name} ${g.result === "timeout" ? "kehabisan waktu" : "menjawab salah"} · ${
+                g.pending?.kind === "snake"
+                  ? "turun ular!"
+                  : "batal naik tangga."
+              }`
         : "";
 
   return (
@@ -628,9 +641,11 @@ export default function App() {
             >
               {g.phase === "capture"
                 ? `💥 ${g.captured.join(", ")}`
-                : g.origin > player.pos
-                  ? "🐍"
-                  : "🪜"}
+                : g.effect === "mystery"
+                  ? "🎁"
+                  : g.origin > player.pos
+                    ? "🐍"
+                    : "🪜"}
             </span>
           )}
           {botNotice && (
@@ -643,7 +658,14 @@ export default function App() {
               {botNotice}
             </span>
           )}
-          {turnBanner && (
+          <div role="status">
+            {g.rollNotice && (
+              <span className="banner banner-turn banner-roll">
+                {g.rollNotice}
+              </span>
+            )}
+          </div>
+          {turnBanner && !g.rollNotice && !botNotice && (
             <span key={turnBanner.id} className="banner banner-turn" aria-live="polite">
               {turnBanner.text}
             </span>

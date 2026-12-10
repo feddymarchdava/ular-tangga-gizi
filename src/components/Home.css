@@ -1,13 +1,16 @@
 ﻿.gizi-home {
+  --gh-tool: clamp(52px, 5.6vw, 72px);
+  --gh-hud-top: max(16px, env(safe-area-inset-top));
   color: white;
   isolation: isolate;
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   min-height: 100dvh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: radial-gradient(
     ellipse at 50% 43%,
     #33b9e2 0%,
@@ -20,7 +23,7 @@
 }
 .gh-pattern {
   pointer-events: none;
-  position: absolute;
+  position: fixed;
   inset: -90px;
   z-index: -1;
   opacity: 0.68;
@@ -55,20 +58,25 @@
   position: relative;
   width: min(100%, 1130px);
   box-sizing: border-box;
-  padding: clamp(16px, 2.4vw, 32px) clamp(18px, 4vw, 56px);
+  /* Ruang atas selalu cukup agar tombol Suara/Setting tidak menimpa logo. */
+  padding: calc(var(--gh-hud-top) + var(--gh-tool) + clamp(10px, 2vh, 26px))
+    clamp(18px, 4vw, 56px)
+    calc(clamp(16px, 2.4vw, 32px) + env(safe-area-inset-bottom));
+  margin-block: auto;
   display: grid;
   justify-items: center;
 }
 .gh-hud {
-  position: absolute;
-  top: max(16px, env(safe-area-inset-top));
-  left: 16px;
-  right: 16px;
+  position: fixed;
+  top: var(--gh-hud-top);
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
   z-index: 10;
   display: flex;
   justify-content: space-between;
   pointer-events: none;
 }
+
 .gizi-home button {
   font: inherit;
   cursor: pointer;
@@ -97,7 +105,7 @@
   border: 0;
   box-shadow: none;
   padding: 0;
-  width: clamp(52px, 5.6vw, 72px);
+  width: var(--gh-tool);
 }
 .gh-tool img {
   width: 100%;
@@ -137,8 +145,7 @@
   width: min(100%, 900px);
   gap: clamp(12px, 1.7vw, 24px);
 }
-.gizi-home .gh-mode,
-.gh-links button {
+.gizi-home .gh-mode {
   box-sizing: border-box;
   padding: 5px;
   border-radius: 26px;
@@ -191,8 +198,7 @@
   object-fit: contain;
   filter: drop-shadow(0 3px 1px #27465555);
 }
-.gh-name,
-.gh-links button {
+.gh-name {
   flex: none;
   font-weight: 900;
   text-transform: uppercase;
@@ -218,46 +224,90 @@
   text-shadow: 0 1px 2px #16506d;
   margin-top: 3px;
 }
-.gh-links {
-  display: flex;
-  justify-content: center;
-  gap: 16px;
-  margin-top: clamp(18px, 3.8vh, 36px);
+.gizi-home .gh-install {
+  margin-top: clamp(14px, 2.6svh, 26px);
+  width: min(88%, 360px);
+  padding: 3px;
+  border-radius: 999px;
+  border: 3px solid #ffd76a;
+  background: linear-gradient(#fff6bd, #ffd257 46%, #e39b1c);
+  box-shadow:
+    inset 0 1px 1px #fffbd0,
+    0 4px 0 #7a4a12,
+    0 10px 18px #062a5c66;
 }
-.gizi-home .gh-links button {
+.gh-install-inner {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
-  padding: 4px 20px;
-  border: 3px solid #f9c44c;
-  min-height: 49px;
-  border-radius: 17px;
-  background: linear-gradient(#55d6ee 0%, #1197d0 48%, #0a72bd 50%, #1354a0);
+  gap: clamp(8px, 2.6vw, 14px);
+  min-height: clamp(50px, 6.4svh, 62px);
+  padding: 4px clamp(12px, 4vw, 22px);
+  border: 2px solid #146b32;
+  border-radius: 999px;
+  background:
+    linear-gradient(168deg, #dcffb18c 0%, #ffffff00 44%),
+    linear-gradient(#74d158 0%, #43b246 46%, #219a3d 52%, #0a5827 100%);
   box-shadow:
-    inset 0 0 0 2px #186197,
-    inset 0 4px 0 #a8e8e9,
-    0 3px 0 #925020,
-    0 5px 5px #0a3b7f88;
-  font-size: clamp(17px, 1.6vw, 22px);
-  text-shadow: 0 2px 1px #153b65;
+    inset 0 3px 0 #d9ffae,
+    inset 0 -3px 0 #073f21;
+  color: #fffdec;
+  text-shadow: 0 2px 2px #0a431e;
 }
-.gh-links img {
-  width: 38px;
-  height: 32px;
-  object-fit: contain;
+.gh-install-icon {
+  flex: none;
+  width: clamp(19px, 5.2vw, 24px);
+  height: auto;
+  filter: drop-shadow(0 2px 1px #064520);
+}
+.gh-install-text {
+  display: block;
+  text-align: left;
+}
+.gh-install-title,
+.gh-install-caption {
+  display: block;
+  line-height: 1.12;
+}
+.gh-install-title {
+  font-size: clamp(17px, 4.6vw, 24px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+  -webkit-text-stroke: 1.6px #14471f;
+  paint-order: stroke fill;
+}
+.gh-install-caption {
+  margin-top: 2px;
+  font-family: "Inter Variable", Inter, Arial, sans-serif;
+  font-size: clamp(11px, 3vw, 14px);
+  font-weight: 600;
+  color: #eafff0;
+}
+.gh-help-lead {
+  margin: 0 0 10px;
+  font-weight: 600;
 }
 @media (min-width: 621px) {
+  .gizi-home {
+    --gh-hud-top: 20px;
+  }
   .gh-hud {
-    top: 20px;
-    left: 24px;
-    right: 24px;
+    left: max(20px, env(safe-area-inset-left));
+    right: max(20px, env(safe-area-inset-right));
   }
 }
 @media (max-width: 620px) {
+  .gh-pattern {
+    inset: -55%;
+    transform: rotate(45deg);
+    background: repeating-conic-gradient(#073d8b66 0 25%, #74dfff1c 0 50%)
+      0 0 / clamp(80px, 20vw, 112px) clamp(80px, 20vw, 112px);
+  }
   .gh-stage {
-    padding: 14px 14px 18px;
     max-width: 480px;
+    padding-left: clamp(14px, 5vw, 27px);
+    padding-right: clamp(14px, 5vw, 27px);
   }
   .gh-title {
     width: min(98%, 48vh);
@@ -294,20 +344,8 @@
   .gh-caption {
     margin-top: 1px;
   }
-  .gh-links {
-    gap: 12px;
-    margin-top: 17px;
-  }
-  .gizi-home .gh-links button {
-    padding: 3px 11px;
-    min-height: 44px;
-    font-size: 16px;
-    gap: 5px;
-    border-radius: 13px;
-  }
-  .gh-links img {
-    width: 29px;
-    height: 27px;
+  .gizi-home .gh-install {
+    width: min(94%, 360px);
   }
 }
 @media (prefers-reduced-motion: reduce) {

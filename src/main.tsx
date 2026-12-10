@@ -4,8 +4,22 @@ import "@fontsource-variable/fredoka";
 import "@fontsource-variable/inter";
 import "./style.css";
 import App from "./App";
+import { startInstallPrompt } from "./installPrompt";
+
+// Tangkap `beforeinstallprompt` sedini mungkin, sebelum React memasang effect.
+startInstallPrompt();
+
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
 );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`, { updateViaCache: "none" })
+      .catch((error) => console.warn("Penyimpanan offline gagal disiapkan.", error));
+  });
+}
+

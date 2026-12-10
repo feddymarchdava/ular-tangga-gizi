@@ -130,7 +130,7 @@ test("Beranda tanpa tombol panduan dan menu pengaturan kustomisasi", async ({
   await page.getByRole("button", { name: "Pilih tema ini" }).click();
   await page.getByRole("button", { name: "Pilih papan ini" }).click();
   await expect(page.getByRole("checkbox", { name: /Wajib dadu 6 untuk mulai jalan/ })).toBeChecked();
-  await page.getByRole("checkbox", { name: /Pertanyaan kuis di tangga & ular/ }).uncheck();
+  await page.getByRole("checkbox", { name: /Pertanyaan kuis di tangga, ular & Kotak Misteri/ }).uncheck();
   await page.getByRole("button", { name: "Mulai bermain" }).click();
   await expect(page.getByLabel("Bidak menunggu dadu 6")).toBeVisible();
   await expect(page.getByText("Pemain 1")).toBeVisible();

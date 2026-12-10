@@ -1,9 +1,11 @@
+import { useState } from "react";
 import emblem from "../assets/emblem.webp";
 import solo from "../assets/solo.webp";
 import pass from "../assets/pass.webp";
 import bot from "../assets/bot.webp";
 import speaker from "../assets/speaker.webp";
 import settings from "../assets/settings.webp";
+import { Dialog } from "./Dialog";
 import "./Home.css";
 
 type HomeMode = "solo" | "pass" | "bot";
@@ -13,6 +15,7 @@ interface Props {
   onSettings: () => void;
   sound: boolean;
   onSound: () => void;
+  installApp: (() => Promise<boolean>) | null;
 }
 
 const modes = [
@@ -21,7 +24,11 @@ const modes = [
   { id: "bot", title: "Lawan Komputer", caption: "Kamu vs Bot Gizi", art: bot },
 ] as const;
 
-export default function Home({ onMode, onSettings, sound, onSound }: Props) {
+export default function Home({ onMode, onSettings, sound, onSound, installApp }: Props) {
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const appleMobile = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
   return (
     <main className="gizi-home">
       <div className="gh-pattern" aria-hidden="true" />
@@ -62,7 +69,74 @@ export default function Home({ onMode, onSettings, sound, onSound }: Props) {
             </button>
           ))}
         </section>
+        {installApp && (
+          <button
+            className="gh-install"
+            type="button"
+            onClick={async () => {
+              if (!(await installApp())) setShowInstallHelp(true);
+            }}
+          >
+            <span className="gh-install-inner">
+              <svg
+                className="gh-install-icon"
+                viewBox="0 0 24 32"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <rect
+                  x="2.6"
+                  y="1.6"
+                  width="18.8"
+                  height="28.8"
+                  rx="4.4"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                />
+                <path
+                  d="M12 7.6v9.4m0 0 3.7-3.9M12 17l-3.7-3.9"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="26" r="1.5" fill="currentColor" />
+              </svg>
+              <span className="gh-install-text">
+                <span className="gh-install-title">INSTALL APLIKASI</span>
+                <span className="gh-install-caption">Main Offline di HP</span>
+              </span>
+            </span>
+          </button>
+        )}
       </div>
+      {showInstallHelp && (
+        <Dialog title="Install Ular Tangga Gizi" close={() => setShowInstallHelp(false)}>
+          <p className="gh-help-lead">
+            Ketuk ikon <strong>Bagikan</strong> atau <strong>Menu</strong> browser, lalu pilih{" "}
+            <strong>Tambahkan ke Layar Utama</strong> / <strong>Install App</strong>.
+          </p>
+          {appleMobile ? (
+            <ol>
+              <li>Buka game ini di Safari, lalu ketuk ikon <strong>Bagikan</strong>.</li>
+              <li>Pilih <strong>Tambahkan ke Layar Utama</strong>.</li>
+              <li>Aktifkan <strong>Buka sebagai App Web</strong> jika muncul, lalu ketuk <strong>Tambah</strong>.</li>
+            </ol>
+          ) : (
+            <ol>
+              <li>Buka game ini di Chrome atau Edge, lalu ketuk menu <strong>⋮</strong> di kanan atas.</li>
+              <li>Pilih <strong>Instal aplikasi</strong> atau <strong>Tambahkan ke layar utama</strong>.</li>
+              <li>Ketuk <strong>Instal</strong> untuk menyelesaikan.</li>
+            </ol>
+          )}
+          <p>
+            Buka game sekali saat tersambung internet agar seluruh file permainan
+            tersimpan untuk dimainkan offline.
+          </p>
+        </Dialog>
+      )}
     </main>
   );
 }

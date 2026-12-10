@@ -1,6 +1,6 @@
 # Ular Tangga Gizi
 
-Gim papan edukasi lokal untuk satu sampai empat pemain. Pilih Solo, Pass N Play, atau Lawan Komputer. Setiap lemparan yang belum mencapai petak 100 diikuti kuis gizi.
+Gim papan edukasi lokal untuk satu sampai empat pemain. Pilih Solo, Pass N Play, atau Lawan Komputer. Jika kuis aktif, kuis gizi muncul saat bidak berhenti di pangkal tangga, kepala ular, atau Kotak Misteri (🎁 benar maju +2 kotak, salah mundur 2 kotak). Angka 6 memberi lemparan lagi setelah giliran tersebut selesai diproses. Untuk menang, bidak harus tiba tepat di petak 100. Jika langkah berlebih, bidak tetap di tempat dan giliran berakhir.
 
 ## Menjalankan di Windows
 
@@ -26,6 +26,34 @@ Pengujian browser memakai Microsoft Edge melalui Playwright. Build memeriksa Typ
 ## Cloudflare Pages
 
 Pilih folder yang berisi `package.json` sebagai root proyek, gunakan `npm run build` sebagai build command dan `dist` sebagai output directory. Versi Node lokal tercantum di `.node-version`. Paket `dist` juga bisa diunggah menggunakan Direct Upload Cloudflare Pages.
+
+## Install di HP & Main Offline
+
+Beranda punya tombol pil **INSTALL APLIKASI** tepat di bawah kartu *Lawan Komputer*.
+
+- Android (Chrome/Edge): klik tombol untuk membuka dialog install resmi browser
+  (`beforeinstallprompt` → `prompt()`).
+- iPhone/Safari atau browser tanpa event tersebut: klik tombol membuka panduan
+  singkat *Bagikan/Menu → Tambahkan ke Layar Utama / Install App*.
+- Tombol otomatis disembunyikan bila game sudah berjalan sebagai aplikasi
+  ter-install (`display-mode: standalone`).
+
+Service Worker menyimpan `index.html`, seluruh JS/CSS hasil build, semua gambar
+(pion PNG, logo, tema papan), dan berkas audio, sehingga game tetap terbuka dan
+bisa dimainkan saat HP offline / mode pesawat. Setelah build pertama, buka game
+sekali dengan internet agar cache terisi.
+
+`manifest.webmanifest` memakai `start_url: "/"`, `display: "standalone"`, warna
+tema biru `#1244b5`, dan ikon `public/icons/gizi-192.png` + `gizi-512.png`.
+Kedua PNG dibuat otomatis oleh `build/pwaIcons.ts` setiap `npm run dev` atau
+`npm run build`, jadi tidak perlu menyiapkan berkas biner manual.
+
+Untuk menguji penyimpanan offline secara lokal:
+
+```powershell
+npm.cmd run build
+npx.cmd vite preview
+```
 
 ## Konten
 

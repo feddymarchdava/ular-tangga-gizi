@@ -39,12 +39,17 @@ type Phase =
   | "feedback"
   | "victory";
 /**
- * Tercatat saat pemain mendarat di pangkal tangga / kepala ular saat mode kuis
- * aktif. Animasi naik/turun ditahan sampai hasil kuis menentukan apakah gerakan
- * itu dijalankan atau dibatalkan.
+ * Tercatat saat pemain mendarat di pangkal tangga / kepala ular / Kotak Misteri
+ * saat mode kuis aktif. Animasi naik/turun/pergeseran ditahan sampai hasil kuis
+ * menentukan gerakan yang dijalankan.
  */
+export type SpecialKind = "ladder" | "snake" | "mystery";
 export interface PendingSpecial {
-  kind: "ladder" | "snake";
+  kind: SpecialKind;
+  /**
+   * Petak tujuan tangga/ular. Untuk Kotak Misteri diisi 0 karena arah gerak
+   * (±2 kotak) baru ditentukan oleh benar/salahnya jawaban.
+   */
   dest: number;
 }
 export interface Game {
@@ -65,6 +70,9 @@ export interface Game {
   paused: boolean;
   result: "correct" | "wrong" | "timeout" | null;
   pending: PendingSpecial | null;
+  /** Jenis gerakan khusus yang sedang dianimasikan (untuk banner & efek suara). */
+  effect: SpecialKind | null;
+  rollNotice: string | null;
   log: string[];
   round: number;
 }
@@ -100,6 +108,8 @@ export function start(
     paused: false,
     result: null,
     pending: null,
+    effect: null,
+    rollNotice: null,
     log: [
       normalizedRules.forceSix
         ? "Menunggu angka 6 untuk mulai melangkah."
@@ -128,18 +138,31 @@ function openQuiz(g: Game, now: number, rng: () => number): Game {
     result: null,
   };
 }
-function nextTurn(g: Game): Game {
-  const turn = (g.turn + 1) % g.players.length;
+function endRoll(
+  g: Game,
+  { bonus = false, notice = null }: { bonus?: boolean; notice?: string | null } = {},
+): Game {
+  const turn = bonus ? g.turn : (g.turn + 1) % g.players.length;
   return {
     ...g,
     turn,
     phase: "ready",
-    round: g.round + Number(turn === 0),
+    round: g.round + Number(!bonus && turn === 0),
     result: null,
     captured: [],
     pending: null,
+    effect: null,
+    rollNotice: notice,
+    log: notice ? [notice, ...g.log].slice(0, 30) : g.log,
   };
 }
+
+function completeMove(g: Game): Game {
+  return g.die === 6
+    ? endRoll(g, { bonus: true, notice: "Dapat 6! Lempar dadu lagi!" })
+    : endRoll(g);
+}
+
 /** Tangga/ular yang menunggu di petak tempat bidak baru saja berhenti. */
 function hazardAt(g: Game, pos: number): PendingSpecial | null {
   const map = maps[g.map];
@@ -167,12 +190,53 @@ function applyHazard(g: Game, hazard: PendingSpecial): Game {
     ...g,
     phase: "special",
     origin: player.pos,
+    effect: hazard.kind,
     pending: null,
     players: g.players.map((p, i) =>
       i === g.turn ? { ...p, pos: hazard.dest } : p,
     ),
     log: [
       `${player.name} ${hazard.kind === "ladder" ? "naik" : "turun"} dari ${player.pos} ke ${hazard.dest}.`,
+      ...g.log,
+    ].slice(0, 30),
+  };
+}
+
+/** Kotak Misteri (kuis gizi) yang aktif di petak tempat bidak berhenti. */
+function isMystery(g: Game, pos: number): boolean {
+  return maps[g.map].mystery.includes(pos);
+}
+
+/**
+ * Kuis Kotak Misteri: benar maju +2 kotak, salah/kehabisan waktu mundur 2 kotak.
+ * Arah gerak baru dihitung setelah jawaban, jadi `dest` dibiarkan 0.
+ */
+function quizBeforeMystery(g: Game, now: number, rng: () => number): Game {
+  return {
+    ...openQuiz(g, now, rng),
+    origin: g.players[g.turn].pos,
+    pending: { kind: "mystery", dest: 0 },
+  };
+}
+
+/**
+ * Perpindahan hasil Kotak Misteri. Fase "special" dipakai agar animasi geser
+ * bidak berjalan; pada fase ini tangga/ular/Kotak Misteri tidak diperiksa lagi
+ * sehingga kuis tidak pernah berantai dalam satu giliran.
+ */
+function applyMysteryMove(g: Game): Game {
+  const player = g.players[g.turn];
+  const forward = g.result === "correct";
+  const dest = Math.min(100, Math.max(1, player.pos + (forward ? 2 : -2)));
+  return {
+    ...g,
+    phase: "special",
+    origin: player.pos,
+    effect: "mystery",
+    pending: null,
+    players: g.players.map((p, i) => (i === g.turn ? { ...p, pos: dest } : p)),
+    log: [
+      `${player.name} ${forward ? "maju 2 kotak" : "mundur 2 kotak"} dari Kotak Misteri petak ${player.pos} ke petak ${dest}.`,
       ...g.log,
     ].slice(0, 30),
   };
@@ -206,18 +270,21 @@ export function reduce(
         target: player.pos,
         captured: [],
         phase: "roll",
+        rollNotice: null,
         log: log(`${player.name} melempar ${die} · butuh 6 untuk mulai.`),
       };
     }
-    const unlockedNow = !started && die === 6;
+    const unlockedNow = !started;
+    const remaining = 100 - player.pos;
     return {
       ...g,
       die,
       origin: player.pos,
-      target: Math.min(100, player.pos + die),
+      target: unlockedNow ? 1 : die > remaining ? player.pos : player.pos + die,
       captured: [],
       players: unlockedNow ? update({ started: true }) : g.players,
       phase: "roll",
+      rollNotice: null,
       log: log(
         unlockedNow
           ? `${player.name} melempar 6 dan mulai melangkah!`
@@ -227,7 +294,14 @@ export function reduce(
   }
   if (a.type === "advance") {
     if (g.phase === "roll") {
-      if (player.pos >= g.target) return nextTurn(g);
+      if (player.pos === g.target) {
+        const remaining = 100 - player.pos;
+        return endRoll(g, {
+          notice: g.die > remaining
+            ? `Langkah berlebih! Butuh angka tepat ${remaining} untuk finish.`
+            : null,
+        });
+      }
       return {
         ...g,
         phase: "step",
@@ -241,14 +315,18 @@ export function reduce(
         origin: player.pos,
         players: update({ pos: player.pos + 1 }),
       };
-    const hazard = hazardAt(g, player.pos);
-    if (g.phase === "step" && hazard) {
-      // Kuis menentukan dulu; animasi tangga/ular ditahan sampai hasilnya jelas.
-      if (g.rules.quizEnabled) return quizBeforeHazard(g, hazard, now, rng);
-      return applyHazard(g, hazard);
-    }
     if (g.phase === "step" || g.phase === "special") {
       if (player.pos === 100) return { ...g, phase: "victory" };
+      const hazard = g.phase === "step" ? hazardAt(g, player.pos) : null;
+      if (hazard) {
+        // Kuis menentukan dulu; animasi tangga/ular ditahan sampai hasilnya jelas.
+        if (g.rules.quizEnabled) return quizBeforeHazard(g, hazard, now, rng);
+        return applyHazard(g, hazard);
+      }
+      // Kotak Misteri hanya aktif saat mode kuis dan hanya saat mendarat dari
+      // langkah biasa (fase "step") supaya kuis tidak berantai.
+      if (g.phase === "step" && g.rules.quizEnabled && isMystery(g, player.pos))
+        return quizBeforeMystery(g, now, rng);
       if (g.rules.piecesKill && player.pos > 1) {
         const victims = g.players.filter(
           (p, i) => i !== g.turn && p.pos === player.pos,
@@ -275,9 +353,9 @@ export function reduce(
           };
         }
       }
-      return nextTurn(g);
+      return completeMove(g);
     }
-    if (g.phase === "capture") return nextTurn(g);
+    if (g.phase === "capture") return completeMove(g);
   }
   if (a.type === "answer" && g.phase === "quiz") {
     const timeout = now >= g.deadline;
@@ -300,6 +378,8 @@ export function reduce(
   }
   if (a.type === "next" && g.phase === "feedback") {
     const pending = g.pending;
+    // Kotak Misteri selalu menggeser bidak: benar +2, salah/timeout -2.
+    if (pending?.kind === "mystery") return applyMysteryMove(g);
     // Tangga hanya naik saat benar; ular hanya menelan saat salah/kurang tepat.
     const proceed =
       pending !== null &&
@@ -307,7 +387,7 @@ export function reduce(
         ? g.result === "correct"
         : g.result !== "correct");
     if (pending && proceed) return applyHazard(g, pending);
-    return nextTurn(g);
+    return completeMove(g);
   }
   return g;
 }

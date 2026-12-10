@@ -3,8 +3,65 @@ export interface BoardMap {
   detail: string;
   ladders: Record<number, number>;
   snakes: Record<number, number>;
+  /** Petak Kotak Misteri (Kotak Kuis Gizi): tidak pernah bertumpuk dengan
+   *  petak 1/100, pangkal/ujung tangga, maupun kepala/ekor ular. */
+  mystery: number[];
 }
-const classicMaps: BoardMap[] = [
+
+/** Jumlah Kotak Misteri pada setiap papan. */
+export const MYSTERY_COUNT = 12;
+const MYSTERY_MIN = 2;
+const MYSTERY_MAX = 97;
+
+/**
+ * Petak Kotak Misteri yang tersebar merata dari petak 2 sampai 97. Setiap petak
+ * dipilih mengelilingi titik ideal agar tidak pernah bertumpuk dengan petak 1,
+ * petak 100, pangkal/ujung tangga, maupun kepala/ekor ular papan yang dipilih.
+ */
+function computeMysterySquares({
+  ladders,
+  snakes,
+}: Pick<BoardMap, "ladders" | "snakes">): number[] {
+  const blocked = new Set<number>([1, 100]);
+  for (const routes of [ladders, snakes]) {
+    for (const [from, to] of Object.entries(routes)) {
+      blocked.add(Number(from));
+      blocked.add(to);
+    }
+  }
+  const used = new Set<number>();
+  const squares: number[] = [];
+  for (let i = 0; i < MYSTERY_COUNT; i++) {
+    const ideal =
+      MYSTERY_MIN +
+      Math.round((i * (MYSTERY_MAX - MYSTERY_MIN)) / (MYSTERY_COUNT - 1));
+    let chosen: number | null = null;
+    for (let d = 0; d <= 24 && chosen === null; d++) {
+      for (const c of d === 0 ? [ideal] : [ideal - d, ideal + d]) {
+        if (
+          c >= MYSTERY_MIN &&
+          c <= MYSTERY_MAX &&
+          !blocked.has(c) &&
+          !used.has(c)
+        ) {
+          chosen = c;
+          break;
+        }
+      }
+    }
+    if (chosen !== null) {
+      used.add(chosen);
+      squares.push(chosen);
+    }
+  }
+  return squares.sort((a, b) => a - b);
+}
+
+function withMystery(route: Omit<BoardMap, "mystery">): BoardMap {
+  return { ...route, mystery: computeMysterySquares(route) };
+}
+
+const classicRoutes: Omit<BoardMap, "mystery">[] = [
   {
     name: "Klasik",
     detail: "Seimbang",
@@ -51,6 +108,7 @@ const classicMaps: BoardMap[] = [
     snakes: {},
   },
 ];
+const classicMaps: BoardMap[] = classicRoutes.map(withMystery);
 export const maps = [...classicMaps];
 export const boardStyles = classicMaps.map(({ name, detail }) => ({ name, detail }));
 
@@ -75,9 +133,9 @@ for (const [i, { snakes, ladders }] of placements.entries()) {
     { snakes, ladders: {} },
     { snakes: {}, ladders },
   ];
-  variants.forEach((routes, style) => maps.push({
+  variants.forEach((routes, style) => maps.push(withMystery({
     ...boardStyles[style], ...routes, name: `Papan ${i + 2} · ${boardStyles[style].name}`,
-  }));
+  })));
 }
 
 export const boardNumbers = Array.from({ length: placements.length + 1 }, (_, i) => i + 1);

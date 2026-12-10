@@ -221,7 +221,11 @@ export function Setup({
             <h3>{stage === 0 ? "Pilih tema papan" : "Pilih jalur permainan"}</h3>
             <div className="board-picker-preview" style={{ background: boardThemes[boardTheme].pageBg, borderColor: boardThemes[boardTheme].frameBorder }}>
               <svg viewBox="0 0 1000 1000" role="img" aria-label={`Pratinjau ${boardThemes[boardTheme].name}, Papan ${board + 1}, ${boardStyles[style].name}`}>
-                <MapArt index={map} themeIndex={boardTheme} />
+                <MapArt
+                  index={map}
+                  themeIndex={boardTheme}
+                  showMystery={rules.quizEnabled}
+                />
               </svg>
             </div>
             <div className="board-picker-caption" aria-live="polite">
@@ -313,10 +317,10 @@ export function Setup({
         </label>
         <label className="setup-quiz-toggle">
           <span>
-            <strong>Pertanyaan kuis di tangga & ular</strong>
+            <strong>Pertanyaan kuis di tangga, ular & Kotak Misteri</strong>
             <small>
               {rules.quizEnabled
-                ? "Kuis muncul saat naik tangga / turun ular"
+                ? "Kuis muncul saat naik tangga / turun ular / mendarat di Kotak Misteri (🎁 benar maju +2, salah mundur 2)"
                 : "Main biasa tanpa pertanyaan kuis"}
             </small>
           </span>

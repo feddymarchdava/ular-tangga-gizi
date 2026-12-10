@@ -910,6 +910,12 @@ dialog a {
   font-size: clamp(14px, 2.2vw, 22px);
   padding: 5px 15px;
 }
+.banner-roll {
+  width: max-content;
+  max-width: 90%;
+  white-space: normal;
+  text-align: center;
+}
 .banner-bot {
   top: 7%;
   background: #eef7ff;
@@ -1227,6 +1233,9 @@ dialog a {
     animation: none !important;
     transform: translateX(-50%);
     opacity: 0;
+  }
+  .banner-roll {
+    opacity: 1;
   }
 }
 
