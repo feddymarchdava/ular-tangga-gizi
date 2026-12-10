@@ -22,7 +22,18 @@ vi.mock("firebase/database", () => {
     for (const part of parts.slice(2)) value = value?.[part];
     return value ?? null;
   };
-  const write = (path: string, value: unknown) => {
+  const firebaseValue = (value: unknown): unknown => {
+    if (value === undefined) throw new Error("Firebase RTDB does not accept undefined values.");
+    if (Array.isArray(value)) return value.length ? value.map(firebaseValue) : undefined;
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value)
+        .filter(([, child]) => child !== undefined && !(Array.isArray(child) && child.length === 0))
+        .map(([key, child]) => [key, firebaseValue(child)]));
+    }
+    return value;
+  };
+  const write = (path: string, input: unknown) => {
+    const value = firebaseValue(input);
     const parts = path.split("/");
     const rootPath = parts.slice(0, 2).join("/");
     if (parts.length <= 2) { fakeRtdb.data.set(path, value); return; }
@@ -32,7 +43,8 @@ vi.mock("firebase/database", () => {
       current[part] ??= {};
       current = current[part];
     }
-    current[parts.at(-1)!] = value;
+    if (value === undefined || value === null) delete current[parts.at(-1)!];
+    else current[parts.at(-1)!] = value;
     fakeRtdb.data.set(rootPath, root);
   };
   return {
@@ -77,7 +89,7 @@ describe("Firebase room joining", () => {
     });
   });
 
-  it("creates a one-player room, retries a null first transaction snapshot, then admits players 2–4 only", async () => {
+  it("creates a one-player room, then admits players 2–4 only", async () => {
     const created = await createRoom({
       name: "Host",
       icon: 0,
@@ -90,9 +102,7 @@ describe("Firebase room joining", () => {
     const current = fakeRtdb.data.get(roomPath) as Omit<OnlineRoom, "code">;
     expect(getValidRoomPlayers(current.players)).toHaveLength(1);
 
-    // Simulates Firebase calling the optimistic transaction updater before its
-    // server room data reaches the local cache.
-    fakeRtdb.returnNullOnce.add(roomPath);
+    // Joining reads the latest room and writes only the new player's record.
     fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
     const second = await joinRoom(`  ${created.code.toLowerCase()}  `, "Pemain 2");
     expect(second.code).toBe(created.code);
