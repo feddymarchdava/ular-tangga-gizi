@@ -935,6 +935,28 @@ dialog a {
   box-shadow: 0 3px #b9821d;
   font-size: clamp(14px, 2.2vw, 22px);
   padding: 5px 15px;
+  transform: translateX(-50%);
+  opacity: 1;
+  animation: none;
+}
+.online-disconnect-banner {
+  position: absolute;
+  z-index: 4;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(92%, 560px);
+  padding: 7px 14px;
+  border: 2px solid #c64242;
+  border-radius: 14px;
+  background: #fff0ed;
+  box-shadow: 0 3px #a83232;
+  color: #842525;
+  font-size: clamp(11px, 1.6vw, 15px);
+  font-weight: 650;
+  line-height: 1.3;
+  text-align: center;
 }
 .banner-roll {
   width: max-content;

@@ -113,9 +113,6 @@ export default function App() {
     [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null),
     [showSettings, setShowSettings] = useState(false),
     [confirm, setConfirm] = useState<"home" | "restart" | null>(null),
-    [turnBanner, setTurnBanner] = useState<{ id: number; text: string } | null>(
-      null,
-    ),
     [history, setHistory] = useState(loadHistory);
   const { prefs, updatePref, toggleAllAudio } = usePreferences();
   const reduced = Boolean(useReducedMotion());
@@ -213,24 +210,6 @@ export default function App() {
 
   const myOnlineTurn = !onlineSession || player?.playerId === onlineSession.playerId;
   const ready = g?.phase === "ready" && !player?.bot && !g.paused && myOnlineTurn;
-  const turn = g?.turn;
-  const playerName = player?.name;
-  const previousTurn = useRef<number | undefined>(undefined);
-  useEffect(() => {
-    const before = previousTurn.current;
-    previousTurn.current = turn;
-    if (turn === undefined) {
-      setTurnBanner(null);
-      return;
-    }
-    if (before === undefined || before === turn) return;
-    setTurnBanner({
-      id: Date.now(),
-      text: `Giliran ${playerName}!`,
-    });
-    const timer = setTimeout(() => setTurnBanner(null), 1400);
-    return () => clearTimeout(timer);
-  }, [turn, playerName]);
   useEffect(() => {
     if (!g) return;
     const timer = playTurn(g, reduced, prefs.speed, act);
@@ -579,6 +558,17 @@ export default function App() {
   const activeTheme = boardThemes[prefs.boardTheme] ?? boardThemes[0];
   const gameThemeIndex = onlineRoom?.config.themeIndex ?? prefs.boardTheme;
   const gameTheme = boardThemes[gameThemeIndex] ?? activeTheme;
+  const disconnectedPlayers = onlineSession && onlineRoom?.status === "playing"
+    ? Object.values(onlineRoom.players ?? {}).filter((person): person is NonNullable<typeof person> =>
+        Boolean(person && person.playerId !== onlineSession.playerId && !person.connected),
+      )
+    : [];
+  const onlineQuizWaiting = Boolean(onlineSession && !myOnlineTurn && ["quiz", "feedback"].includes(g.phase));
+  const turnStatus = onlineQuizWaiting
+    ? `${player.name} sedang menjawab kuis...`
+    : onlineSession
+      ? myOnlineTurn ? "Giliran Kamu!" : `Giliran ${player.name}`
+      : null;
   // Bot tidak membuka modal kuis; hasil kuisnya diringkas jadi notifikasi singkat.
   const botNotice = !player.bot || g.paused
     ? ""
@@ -713,19 +703,19 @@ export default function App() {
               {botNotice}
             </span>
           )}
+          {disconnectedPlayers.map((disconnected) => (
+            <div key={disconnected.playerId} className="online-disconnect-banner" role="alert" aria-live="assertive">
+              {disconnected.name} keluar dari permainan — menunggu masuk kembali (Kode Room: {onlineSession?.code})
+            </div>
+          ))}
           <div role="status">
-            {onlineSession && !myOnlineTurn && <span className="banner banner-turn" aria-live="polite">Menunggu giliran {player.name}...</span>}
-            {g.rollNotice && (
+            {turnStatus && <span className="banner banner-turn" aria-live="polite">{turnStatus}</span>}
+            {!onlineSession && g.rollNotice && (
               <span className="banner banner-turn banner-roll">
                 {g.rollNotice}
               </span>
             )}
           </div>
-          {turnBanner && !g.rollNotice && !botNotice && (
-            <span key={turnBanner.id} className="banner banner-turn" aria-live="polite">
-              {turnBanner.text}
-            </span>
-          )}
         </div>
         </div>
         <div className="pods-row pods-bottom">
@@ -765,7 +755,7 @@ export default function App() {
           {renderPod(g, bottomRightIdx, "top", "right")}
         </div>
       </div>
-      {!g.paused && !player.bot && ["quiz", "feedback"].includes(g.phase) && (
+      {!g.paused && !player.bot && myOnlineTurn && ["quiz", "feedback"].includes(g.phase) && (
         <Quiz g={g} onSfx={triggerClick} canInteract={myOnlineTurn} allowPause={!onlineSession} onAction={act} />
       )}
       {(g.paused || (onlineSession && confirm === "home")) && (

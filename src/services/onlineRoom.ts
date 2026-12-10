@@ -44,6 +44,13 @@ function database() {
 export function onlineAvailable() { return firebaseConfigured && Boolean(realtimeDatabase); }
 export function normalizeRoom(code: string) { return code.trim().toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); }
 export function getPlayerId() { return getOrCreatePlayerId(); }
+function roomPlayerKey(code: string) { return `utg_room_pid_${code}`; }
+function storedRoomPlayerId(code: string): string | null {
+  try { return localStorage.getItem(roomPlayerKey(code)); } catch { return null; }
+}
+function rememberRoomPlayer(code: string, playerId: string) {
+  try { localStorage.setItem(roomPlayerKey(code), playerId); } catch { /* storage may be unavailable */ }
+}
 
 export function isOnlinePlayer(value: unknown): value is OnlinePlayer {
   if (!value || typeof value !== "object") return false;
@@ -120,18 +127,25 @@ export async function createRoom(args: {
   for (let attempt = 0; attempt < 5; attempt++) {
     const code = Array.from({ length: 6 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join("");
     const result = await runTransaction(ref(db, `rooms/${code}`), (current) => current === null ? room : undefined);
-    if (result.committed) { await armPresence(code, playerId); return { code, playerId }; }
+    if (result.committed) { rememberRoomPlayer(code, playerId); await armPresence(code, playerId); return { code, playerId }; }
   }
   throw new Error("Kode room belum berhasil dibuat. Coba lagi.");
 }
 
 export async function joinRoom(codeInput: string, nameInput: string) {
-  const db = database(), code = normalizeRoom(codeInput), playerId = getPlayerId();
+  const db = database(), code = normalizeRoom(codeInput);
   if (code.length !== 6) throw new Error("Masukkan kode room 6 karakter.");
   const roomRef = ref(db, `rooms/${code}`);
   const snapshot = await get(roomRef);
   const room = snapshot.val() as OnlineRoom | null;
   if (!room) throw new Error("Room tidak ditemukan.");
+
+  // A room-scoped ID lets this browser reclaim its seat after a tab/browser
+  // restart, while sessionStorage IDs still distinguish new tabs by default.
+  const rememberedId = storedRoomPlayerId(code);
+  const playerId = rememberedId && getValidRoomPlayers(room.players).some((person) => person.playerId === rememberedId)
+    ? rememberedId
+    : getPlayerId();
 
   const attempt = addPlayerToRoom(room, playerId, nameInput);
   if (!attempt.room) {
@@ -144,6 +158,7 @@ export async function joinRoom(codeInput: string, nameInput: string) {
   const nextPlayer = attempt.room.players[playerId];
   if (!nextPlayer) throw new Error("Gagal masuk ke room. Coba lagi.");
   await set(ref(db, `rooms/${code}/players/${playerId}`), nextPlayer);
+  rememberRoomPlayer(code, playerId);
   await armPresence(code, playerId);
   return { code, playerId };
 }
@@ -203,14 +218,15 @@ export async function startRoom(code: string, playerId: string) {
   });
   if (!result.committed) throw new Error("Host dapat mulai setelah minimal 2 pemain bergabung.");
 }
-export async function dispatchRoomAction(code: string, playerId: string, action: Action, hostId: string) {
+export async function dispatchRoomAction(code: string, playerId: string, action: Action, _hostId: string) {
   const gameRef = ref(database(), `rooms/${code}`);
   const result = await runTransaction(gameRef, (room: OnlineRoom | null) => {
     if (!room || room.status !== "playing" || !room.game) return;
     const roster = getValidRoomPlayers(room.players).sort((a, b) => a.seat - b.seat);
     const active = room.game.players[room.game.turn]?.playerId;
-    const isAdvance = action.type === "advance";
-    if (isAdvance ? playerId !== hostId : playerId !== active) return;
+    // Every action that advances a turn, including quiz answer/continue and
+    // animation steps, belongs to the active player. Host status is unrelated.
+    if (playerId !== active) return;
     const nextGame = reduce(room.game, action, Date.now(), Math.random);
     if (nextGame === room.game) return room;
     const rolled = action.type === "roll" && nextGame.phase === "roll";

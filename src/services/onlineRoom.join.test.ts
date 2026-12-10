@@ -4,6 +4,7 @@ const fakeRtdb = vi.hoisted(() => ({
   data: new Map<string, unknown>(),
   playerIds: [] as string[],
   returnNullOnce: new Set<string>(),
+  storage: new Map<string, string>(),
 }));
 
 vi.mock("../lib/firebase", () => ({
@@ -59,13 +60,21 @@ vi.mock("firebase/database", () => {
   };
 });
 
-import { createRoom, getValidRoomPlayers, joinRoom, normalizeRoom, type OnlineRoom } from "./onlineRoom";
+import { createRoom, dispatchRoomAction, getValidRoomPlayers, joinRoom, normalizeRoom, startRoom, type OnlineRoom } from "./onlineRoom";
+import { start } from "../engine/game";
+import { maps } from "../data/maps";
+import bank from "../data/questions/gizi-v1.json";
 
 describe("Firebase room joining", () => {
   beforeEach(() => {
     fakeRtdb.data.clear();
     fakeRtdb.playerIds = ["host-id", "player-2", "player-3", "player-4", "player-5"];
     fakeRtdb.returnNullOnce.clear();
+    fakeRtdb.storage.clear();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => fakeRtdb.storage.get(key) ?? null,
+      setItem: (key: string, value: string) => fakeRtdb.storage.set(key, value),
+    });
   });
 
   it("creates a one-player room, retries a null first transaction snapshot, then admits players 2–4 only", async () => {
@@ -84,15 +93,75 @@ describe("Firebase room joining", () => {
     // Simulates Firebase calling the optimistic transaction updater before its
     // server room data reaches the local cache.
     fakeRtdb.returnNullOnce.add(roomPath);
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
     const second = await joinRoom(`  ${created.code.toLowerCase()}  `, "Pemain 2");
     expect(second.code).toBe(created.code);
     expect(getValidRoomPlayers((fakeRtdb.data.get(roomPath) as Omit<OnlineRoom, "code">).players)).toHaveLength(2);
 
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
     await joinRoom(created.code, "Pemain 3");
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
     await joinRoom(created.code, "Pemain 4");
     expect(getValidRoomPlayers((fakeRtdb.data.get(roomPath) as Omit<OnlineRoom, "code">).players).map((player) => player.icon))
       .toEqual([0, 1, 2, 3]);
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
     await expect(joinRoom(created.code, "Pemain 5")).rejects.toThrow("Room penuh. Maksimal 4 pemain.");
     expect(normalizeRoom("  ab c234  ")).toBe("ABC234");
+  });
+
+  it("reconnects the room-scoped player ID to a playing room and preserves its game", async () => {
+    fakeRtdb.playerIds = ["returning-id", "new-session-id"];
+    const created = await createRoom({ name: "Kembali", icon: 0, themeIndex: 0, quizEnabled: true, questionLevel: "all", forceSix: false });
+    const path = `rooms/${created.code}`;
+    const room = fakeRtdb.data.get(path) as Omit<OnlineRoom, "code">;
+    room.status = "playing";
+    room.players["returning-id"]!.connected = false;
+    room.game = { ...start("pass", 0, [], { forceSix: false, piecesKill: false, quizEnabled: true }), phase: "quiz", question: 7, pending: { kind: "ladder", dest: 25 }, log: ["menunggu jawaban"] };
+    room.positions = [4, 1];
+    await joinRoom(created.code, "Kembali");
+    const reconnected = fakeRtdb.data.get(path) as Omit<OnlineRoom, "code">;
+    expect(reconnected.players["returning-id"]?.connected).toBe(true);
+    expect(reconnected.game).toMatchObject({ phase: "quiz", question: 7, pending: { kind: "ladder", dest: 25 }, log: ["menunggu jawaban"] });
+    expect(reconnected.positions).toEqual([4, 1]);
+  });
+
+  it.each([
+    { kind: "ladder", pos: 4, correct: true, finalPos: 25 },
+    { kind: "snake", pos: 27, correct: false, finalPos: 5 },
+    { kind: "mystery", pos: maps[0].mystery[0], correct: true, finalPos: maps[0].mystery[0] + 2 },
+  ])("synchronizes an online $kind quiz through completion and passes the turn", async ({ kind, pos, correct, finalPos }) => {
+    fakeRtdb.playerIds = ["host-id", "active-id"];
+    const created = await createRoom({ name: "Host", icon: 0, themeIndex: 0, quizEnabled: true, questionLevel: "all", forceSix: false });
+    fakeRtdb.storage.delete(`utg_room_pid_${created.code}`);
+    const joined = await joinRoom(created.code, "Aktif");
+    await startRoom(created.code, created.playerId);
+    const path = `rooms/${created.code}`;
+    const room = fakeRtdb.data.get(path) as OnlineRoom;
+    const game = room.game!;
+    game.phase = "step";
+    game.turn = 1;
+    game.players[1].pos = pos;
+    game.target = pos;
+    game.origin = pos;
+    game.die = 1;
+    await dispatchRoomAction(created.code, joined.playerId, { type: "advance" }, created.playerId);
+    let synced = (fakeRtdb.data.get(path) as OnlineRoom).game!;
+    expect(synced.phase).toBe("quiz");
+    expect(synced.pending?.kind).toBe(kind);
+    const right = bank.questions[synced.question].correctIndex;
+    await dispatchRoomAction(created.code, joined.playerId, { type: "answer", choice: correct ? right : (right + 1) % 3 }, created.playerId);
+    synced = (fakeRtdb.data.get(path) as OnlineRoom).game!;
+    expect(synced.phase).toBe("feedback");
+    expect(synced.pending?.kind).toBe(kind);
+    await dispatchRoomAction(created.code, joined.playerId, { type: "next" }, created.playerId);
+    synced = (fakeRtdb.data.get(path) as OnlineRoom).game!;
+    if (synced.phase === "special") {
+      await dispatchRoomAction(created.code, joined.playerId, { type: "advance" }, created.playerId);
+      synced = (fakeRtdb.data.get(path) as OnlineRoom).game!;
+    }
+    expect(synced.phase).toBe("ready");
+    expect(synced.turn).toBe(0);
+    expect(synced.players[1].pos).toBe(finalPos);
+    expect((fakeRtdb.data.get(path) as OnlineRoom).activeQuiz).toBeNull();
   });
 });
