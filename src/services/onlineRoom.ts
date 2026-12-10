@@ -129,55 +129,23 @@ export async function joinRoom(codeInput: string, nameInput: string) {
   const db = database(), code = normalizeRoom(codeInput), playerId = getPlayerId();
   if (code.length !== 6) throw new Error("Masukkan kode room 6 karakter.");
   const roomRef = ref(db, `rooms/${code}`);
-  let joined = false;
-  let failure: "missing" | "not-waiting" | "full" | "no-colors" | undefined;
+  const snapshot = await get(roomRef);
+  const room = snapshot.val() as OnlineRoom | null;
+  if (!room) throw new Error("Room tidak ditemukan.");
 
-  // Warm the local RTDB cache before transacting. The first transaction callback
-  // can still receive null while Firebase hydrates its local view; retry after
-  // reading the server snapshot instead of interpreting that callback as full.
-  const initial = await get(roomRef);
-  if (!initial.exists()) throw new Error("Room tidak ditemukan.");
-
-  for (let attemptNumber = 0; attemptNumber < 3; attemptNumber++) {
-    joined = false;
-    failure = undefined;
-    const result = await runTransaction(roomRef, (room: OnlineRoom | null) => {
-      // Firebase may rerun the updater with a different snapshot. Never carry
-      // a prior iteration's success or error into this invocation.
-      joined = false;
-      failure = undefined;
-      if (room === null) { failure = "missing"; return undefined; }
-      const attempt = addPlayerToRoom(room, playerId, nameInput);
-      if (!attempt.room) { failure = attempt.reason; return undefined; }
-      joined = true;
-      return attempt.room;
-    });
-    if (result.committed && joined) {
-      await armPresence(code, playerId);
-      return { code, playerId };
-    }
-
-    const latestSnapshot = await get(roomRef);
-    const latest = latestSnapshot.val() as OnlineRoom | null;
-    if (!latest) throw new Error("Room tidak ditemukan.");
-    const currentPlayer = getValidRoomPlayers(latest.players).find((person) => person.playerId === playerId);
-    if (currentPlayer) {
-      await update(ref(db, `rooms/${code}/players/${playerId}`), { connected: true });
-      await armPresence(code, playerId);
-      return { code, playerId };
-    }
-
-    // Retry if a null transaction snapshot raced with an existing server room,
-    // or Firebase reran/aborted its updater while the room still has capacity.
-    const latestAttempt = addPlayerToRoom(latest, playerId, nameInput);
-    if (latestAttempt.room && attemptNumber < 2) continue;
-    failure = latestAttempt.reason ?? failure;
-    if (failure === "not-waiting") throw new Error("Permainan room ini sudah dimulai.");
-    if (failure === "full") throw new Error("Room penuh. Maksimal 4 pemain.");
-    if (failure === "no-colors") throw new Error("Tidak ada warna bidak yang tersedia di room ini.");
+  const attempt = addPlayerToRoom(room, playerId, nameInput);
+  if (!attempt.room) {
+    if (attempt.reason === "not-waiting") throw new Error("Permainan room ini sudah dimulai.");
+    if (attempt.reason === "full") throw new Error("Room penuh. Maksimal 4 pemain.");
+    if (attempt.reason === "no-colors") throw new Error("Tidak ada warna bidak yang tersedia di room ini.");
     throw new Error("Gagal masuk ke room. Coba lagi.");
   }
-  throw new Error("Gagal masuk ke room. Coba lagi.");
+
+  const nextPlayer = attempt.room.players[playerId];
+  if (!nextPlayer) throw new Error("Gagal masuk ke room. Coba lagi.");
+  await set(ref(db, `rooms/${code}/players/${playerId}`), nextPlayer);
+  await armPresence(code, playerId);
+  return { code, playerId };
 }
 
 export function subscribeRoom(code: string, callback: (room: OnlineRoom | null) => void): Unsubscribe {
