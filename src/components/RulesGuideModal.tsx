@@ -47,21 +47,21 @@ export function RulesGuideModal({
       icon: <img src={iconTangga} width={46} height={46} alt="" aria-hidden="true" className="rules-guide-image" />,
       title: "Naik Tangga",
       description: rules.quizEnabled
-        ? "Jawab kuis gizi dengan benar agar bisa naik ke puncak tangga."
+        ? "Jawab kuis gizi pilihan ganda dalam 30 detik dengan benar untuk naik ke puncak tangga. Jika salah atau waktu habis, batal naik tangga."
         : "Mendarat di kaki tangga akan langsung membawa bidakmu naik ke puncak tangga.",
     },
     {
       icon: <img src={iconUlar} width={46} height={46} alt="" aria-hidden="true" className="rules-guide-image" />,
       title: "Hindari Ular",
       description: rules.quizEnabled
-        ? "Jawab kuis dengan benar supaya selamat dan tidak meluncur turun."
+        ? "Jawab kuis gizi pilihan ganda dalam 30 detik dengan benar agar selamat. Jika salah atau waktu habis, bidak akan meluncur turun ke ekor ular."
         : "Mendarat di kepala ular akan membuat bidakmu meluncur turun ke ekornya.",
     },
     {
       icon: "🎁",
       title: "Kotak Misteri & Menang",
       description: rules.quizEnabled
-        ? "Benar di Kotak Misteri maju +2 petak, salah mundur 2 petak. Pertama ke petak 100 menang!"
+        ? "Jawab kuis pilihan ganda dalam 30 detik: benar maju +2 petak, salah atau waktu habis mundur 2 petak. Pertama ke petak 100 menang!"
         : "Pemain pertama yang mencapai petak 100 adalah pemenangnya!",
     },
   ];
@@ -74,7 +74,7 @@ export function RulesGuideModal({
       ariaModal
     >
       <p className="rules-guide-badge">
-        Aturan Permainan · Target Petak 100{rules.quizEnabled ? " · Mode Kuis" : ""}
+        Aturan Permainan · Target Petak 100{rules.quizEnabled ? " · Kuis Pilihan Ganda (30 Detik)" : ""}
       </p>
       <div className="rules-guide-list">
         {cards.map((card) => (
