@@ -10,8 +10,8 @@ import {
   type GameRules,
   type Mode,
   type QuestionLevel,
+  type Player,
 } from "../engine/game";
-import { useGame } from "../store";
 
 /** Dropdown pemilih bidak (pion) bergaya tema game, menggantikan native <select>. */
 function PawnSelect({
@@ -156,6 +156,7 @@ export function Setup({
   onToggleForceSix,
   onToggleQuiz,
   onSfx,
+  onStart,
   close,
 }: {
   mode: Mode;
@@ -165,6 +166,7 @@ export function Setup({
   onToggleForceSix: (enabled: boolean) => void;
   onToggleQuiz: (enabled: boolean) => void;
   onSfx?: () => void;
+  onStart: (map: number, players: Player[], rules: GameRules) => void;
   close: () => void;
 }) {
   const defaults =
@@ -200,8 +202,7 @@ export function Setup({
           e.preventDefault();
           if (stage !== 2) return;
           onSfx?.();
-          useGame.getState().begin(
-            mode,
+          onStart(
             map,
             names.slice(0, count).map((n, i) => ({
               name: n.trim() || defaults[i],
@@ -229,7 +230,7 @@ export function Setup({
               </svg>
             </div>
             <div className="board-picker-caption" aria-live="polite">
-              {stage === 0 ? boardThemes[boardTheme].name : `Papan ${board + 1} · ${boardStyles[style].name}`}
+              {stage === 0 ? boardThemes[boardTheme].name : `Papan ${board + 1}`}
             </div>
             {stage === 0 && (
               <div className="board-picker-tagline">

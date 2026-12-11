@@ -6,12 +6,14 @@ export function Dialog({
   close,
   wide = false,
   className = "",
+  ariaModal = false,
 }: {
   title: string;
   children: ReactNode;
   close?: () => void;
   wide?: boolean;
   className?: string;
+  ariaModal?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null),
     os = useReducedMotion();
@@ -23,6 +25,8 @@ export function Dialog({
   return (
     <dialog
       ref={ref}
+      role={ariaModal ? "dialog" : undefined}
+      aria-modal={ariaModal ? true : undefined}
       aria-label={title}
       onCancel={(e) => {
         e.preventDefault();

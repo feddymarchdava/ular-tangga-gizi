@@ -1,4 +1,5 @@
 import { memo, useLayoutEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import { maps } from "../data/maps";
 import { boardThemes } from "../data/boardThemes";
 import { BoardSnakes } from "./BoardSnake";
@@ -453,13 +454,26 @@ const speedFactor: Record<MovementSpeed, number> = {
   medium: 1,
   fast: 0.45,
 };
-/** Durasi geser bidak keluar dari dok tunggu → Kotak 1 (spesifikasi 350–450ms). */
+/** Durasi geser bidak keluar dari dok tunggu → Kotak 1. */
 export function dockExitDuration(
   reduced: boolean,
-  speed: MovementSpeed = "medium",
+  _speed: MovementSpeed = "medium",
 ) {
   if (reduced) return 140;
-  return Math.min(450, Math.max(350, Math.round(400 * speedFactor[speed])));
+  return 1100;
+}
+function dockExitEase(t: number) {
+  const curve = (u: number, p1: number, p2: number) =>
+    3 * (1 - u) ** 2 * u * p1 + 3 * (1 - u) * u ** 2 * p2 + u ** 3;
+  let low = 0,
+    high = 1,
+    u = t;
+  for (let i = 0; i < 12; i++) {
+    u = (low + high) / 2;
+    if (curve(u, 0.22, 0.3) < t) low = u;
+    else high = u;
+  }
+  return curve(u, 0.9, 1);
 }
 export function delayFor(
   g: Game,
@@ -467,7 +481,9 @@ export function delayFor(
   speed: MovementSpeed = "medium",
 ) {
   const factor = speedFactor[speed];
-  if (g.phase === "roll") return reduced ? 110 : Math.round(450 * factor);
+  // Lemparan dadu punya tempo konsisten di semua mode dan pilihan kecepatan;
+  // pilihan kecepatan hanya mengatur gerakan bidak setelah dadu berhenti.
+  if (g.phase === "roll") return reduced ? 110 : 1000;
   if (g.phase === "step") {
     // Bidak keluar dari dok tunggu (Wajib Dadu 6) → Kotak 1: geseran lebih panjang.
     const fromDock =
@@ -488,21 +504,73 @@ export function delayFor(
   }
   return 0;
 }
-/** Titik masuk bidak dari dok tunggu (di bawah papan) saat keluar ke Kotak 1. */
-const DOCK_ENTRY = { x: 500, y: 1046 };
+function DockEntryOverlay({
+  g,
+  playerIndex,
+  source,
+  reduced,
+}: {
+  g: Game;
+  playerIndex: number;
+  source?: { x: number; y: number };
+  reduced: boolean;
+}) {
+  const imageRef = useRef<HTMLImageElement>(null),
+    paused = useRef(g.paused);
+  paused.current = g.paused;
+  useLayoutEffect(() => {
+    const image = imageRef.current,
+      destination = document.querySelector<SVGCircleElement>("[data-tile-center='1']"),
+      board = document.querySelector<SVGSVGElement>("svg.board");
+    if (!image || !destination || !board) return;
+    const targetRect = destination.getBoundingClientRect(),
+      boardRect = board.getBoundingClientRect();
+    if (!boardRect.width || !targetRect.width) return;
+    const from = source ?? { x: targetRect.left + targetRect.width / 2, y: window.innerHeight },
+      to = { x: targetRect.left + targetRect.width / 2, y: targetRect.top + targetRect.height / 2 },
+      size = boardRect.width * BOARD_PAWN_SIZE / 1000,
+      duration = dockExitDuration(reduced),
+      started = performance.now();
+    let frame = 0,
+      elapsed = 0,
+      last = started;
+    const paint = (now: number) => {
+      if (!paused.current) elapsed += now - last;
+      last = now;
+      const t = Math.min(1, elapsed / duration),
+        progress = dockExitEase(t),
+        lift = reduced ? 0 : Math.sin(t * Math.PI) * boardRect.width * 0.03,
+        scale = 1 + (reduced ? 0 : Math.sin(t * Math.PI) * 0.055),
+        x = from.x + (to.x - from.x) * progress,
+        y = from.y + (to.y - from.y) * progress - lift;
+      image.style.width = `${size}px`;
+      image.style.height = `${size}px`;
+      image.style.transform = `translate3d(${x - size / 2}px,${y - size / 2}px,0) scale(${scale})`;
+      if (t < 1) frame = requestAnimationFrame(paint);
+    };
+    paint(started);
+    return () => cancelAnimationFrame(frame);
+  }, [source?.x, source?.y, reduced]);
+  const player = g.players[playerIndex];
+  if (!player) return null;
+  return createPortal(
+    <div className="pawn-flight-overlay" aria-hidden="true">
+      <img ref={imageRef} src={pawnImage(player.icon)} alt="" className="pawn-flight-image" />
+    </div>,
+    document.body,
+  );
+}
 
 function Pawn({
   g,
   i,
   reduced,
   speed,
-  dockOrigin,
 }: {
   g: Game;
   i: number;
   reduced: boolean;
   speed: MovementSpeed;
-  dockOrigin?: { x: number; y: number };
 }) {
   const ref = useRef<SVGGElement>(null),
     p = g.players[i],
@@ -512,30 +580,15 @@ function Pawn({
     dx = peers.length > 1 ? (slot % 2 ? 20 : -18) : 0,
     dy = peers.length > 1 ? (slot > 1 ? 25 : -8) : 7;
   const pos = useRef({ x: end.x + dx, y: end.y + dy }),
-    paused = useRef(g.paused),
-    firstRun = useRef(true);
+    paused = useRef(g.paused);
   paused.current = g.paused;
   useLayoutEffect(() => {
     const node = ref.current!;
-    const mountRun = firstRun.current;
-    firstRun.current = false;
-    // Bidak baru keluar dari dok (Wajib Dadu 6) untuk melangkah ke Kotak 1.
-    const dockExit =
-      mountRun &&
-      g.rules.forceSix &&
-      i === g.turn &&
-      g.phase === "step" &&
-      p.pos === 1;
-    // Mulai dari slot dok: geser sedikit agar dasar pion pas di titik slot.
-    if (dockExit) {
-      const from = dockOrigin ?? DOCK_ENTRY;
-      pos.current = { x: from.x, y: from.y - 19 };
-    }
     const a = { ...pos.current },
       b = { x: end.x + dx, y: end.y + dy };
     const moving = i === g.turn,
       special = moving && g.phase === "special",
-      step = moving && g.phase === "step" && !dockExit,
+      step = moving && g.phase === "step",
       capture = g.phase === "capture" && !moving && (a.x !== b.x || a.y !== b.y),
       back = moving && g.phase === "feedback" && g.result !== "correct";
     const path =
@@ -546,9 +599,8 @@ function Pawn({
         : null;
     const factor = speedFactor[speed];
     const len = path?.getTotalLength() ?? 0,
-      // dockExit memakai delayFor yang juga menangani durasi geseran dari dok.
       time =
-        dockExit || special || step || capture
+        special || step || capture
           ? delayFor(g, reduced, speed)
           : reduced
             ? 90
@@ -564,9 +616,7 @@ function Pawn({
           special && !reduced
             ? Math.max(0, (elapsed - 190 * factor) / (time - 190 * factor))
             : t,
-        ease = dockExit
-          ? 1 - Math.pow(1 - t, 3)
-          : (1 - Math.cos(Math.min(1, travel) * Math.PI)) / 2,
+        ease = (1 - Math.cos(Math.min(1, travel) * Math.PI)) / 2,
         arc = Math.sin(t * Math.PI);
       let x = a.x + (b.x - a.x) * ease,
         y = a.y + (b.y - a.y) * ease;
@@ -575,8 +625,7 @@ function Pawn({
         x = point.x + (1 - ease) * (a.x - center(g.origin).x) + ease * dx;
         y = point.y + (1 - ease) * (a.y - center(g.origin).y) + ease * dy;
       }
-      if (dockExit && !reduced) y -= arc * 46; // sedikit efek angkat saat meluncur
-      else if (!reduced && (step || back || capture))
+      if (!reduced && (step || back || capture))
         y -= arc * (capture ? 32 : back ? 10 : 24);
       const shake =
         path && !reduced && elapsed < 190 * factor
@@ -592,10 +641,10 @@ function Pawn({
       // agar tumpukan tetap proporsional & tidak melampaui kotak.
       const stackScale =
         PAWN_STACK_SCALE[Math.min(peers.length, PAWN_STACK_SCALE.length) - 1];
-      const scale = stackScale * (dockExit ? 1.04 : 1);
+      const scale = stackScale;
       // Transform gerak hanya translate + scale (tanpa rotasi) agar gambar
       // pion selalu berdiri tegak saat melangkah, naik tangga, & turun ular.
-      node.style.transform = `translate(${x + shake}px,${y}px) scale(${scale * (1 + squash)},${scale * (1 - squash)})`;
+      node.style.transform = `translate3d(${x + shake}px,${y}px,0) scale(${scale * (1 + squash)},${scale * (1 - squash)})`;
       pos.current = { x, y };
       if (t < 1) frame = requestAnimationFrame(draw);
     };
@@ -612,8 +661,6 @@ function Pawn({
     g.origin,
     g.rules.forceSix,
     p.pos,
-    dockOrigin?.x,
-    dockOrigin?.y,
     reduced,
     speed,
   ]);
@@ -667,7 +714,8 @@ export function Board({
   dockOrigins?: Record<number, { x: number; y: number }>;
 }) {
   const current = g.players[g.turn],
-    c = center(Math.max(1, current.pos));
+    c = center(Math.max(1, current.pos)),
+    dockEntry = g.rules.forceSix && g.phase === "step" && g.origin === 0 && current.pos === 1;
   return (
     <svg
       className="board"
@@ -702,18 +750,34 @@ export function Board({
             opacity=".28"
           />
         )}
+      {dockEntry && (
+        <DockEntryOverlay
+          g={g}
+          playerIndex={g.turn}
+          source={dockOrigins?.[g.turn]}
+          reduced={reduced}
+        />
+      )}
       {g.players.map((p, i) =>
-        p.pos >= 1 ? (
+        p.pos >= 1 && !(dockEntry && i === g.turn) ? (
           <Pawn
             key={i}
             g={g}
             i={i}
             reduced={reduced}
             speed={speed}
-            dockOrigin={dockOrigins?.[i]}
           />
         ) : null,
       )}
+      <circle
+        cx={center(1).x}
+        cy={center(1).y}
+        r="2"
+        fill="transparent"
+        pointerEvents="none"
+        data-tile-center="1"
+        aria-hidden="true"
+      />
     </svg>
   );
 }

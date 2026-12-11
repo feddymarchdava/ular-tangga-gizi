@@ -14,7 +14,7 @@ import {
  * `beforeinstallprompt` di `installPrompt.ts` tetap berjalan, sehingga fitur ini
  * siap dipakai kembali tanpa perubahan kode lain.
  */
-export const IS_INSTALL_UNLOCKED = false;
+export const IS_INSTALL_UNLOCKED = true;
 
 /**
  * Tombol "Install Aplikasi" hanya tampil bila game belum berjalan sebagai

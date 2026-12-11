@@ -107,6 +107,92 @@ dialog::backdrop {
   padding-bottom: 10px;
   margin-bottom: 12px;
 }
+.rules-guide-dialog {
+  width: min(94vw, 780px);
+}
+.rules-guide-dialog .dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 92dvh;
+  overflow: hidden;
+}
+.rules-guide-dialog .dialog-head {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+.rules-guide-badge {
+  align-self: flex-start;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid #e5d7b8;
+  border-radius: 999px;
+  background: #fff4d9;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+.rules-guide-list {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbbd9e transparent;
+}
+.rules-guide-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  border: 1.5px solid #e5d9bd;
+  border-radius: 16px;
+  background: #fffdf6;
+}
+.rules-guide-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  font-size: 2rem;
+  line-height: 1;
+}
+.rules-guide-image {
+  display: block;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+.rules-guide-card strong {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 1.08rem;
+}
+.rules-guide-description {
+  display: block;
+  line-height: 1.4;
+  font-size: 0.94rem;
+}
+.rules-guide-hide {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  min-height: 32px;
+  font-weight: 550;
+  cursor: pointer;
+}
+.rules-guide-hide input {
+  width: 20px;
+  height: 20px;
+  accent-color: #188445;
+}
+.rules-guide-start {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
 .close-btn,
 .pill {
   border: 1px solid #bdd6e3;
@@ -135,6 +221,18 @@ dialog a {
 .rules {
   padding-left: 24px;
   list-style: decimal;
+}
+@media (max-height: 650px) {
+  .rules-guide-dialog .dialog-body {
+    padding: 12px;
+    gap: 8px;
+  }
+  .rules-guide-card {
+    padding: 9px 11px;
+  }
+  .rules-guide-icon {
+    font-size: 1.7rem;
+  }
 }
 .rules li {
   margin: 9px 0;
@@ -515,6 +613,22 @@ dialog a {
    preserveAspectRatio="xMidYMid meet"; tanpa bayangan & tanpa tangkap klik. */
 .board-pawn-img {
   pointer-events: none;
+}
+.pawn-flight-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+}
+.pawn-flight-image {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  transform-origin: top left;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 5px rgb(18 28 64 / 30%));
+  will-change: transform;
 }
 
 /* ── Pion PNG di kartu pemain, dok tunggu, papan & riwayat ── */
@@ -1051,7 +1165,7 @@ dialog a {
   background: radial-gradient(at 60% 70%, #465575, #1b2842);
 }
 .die-cube.rolling {
-  animation: tumble ease-out both;
+  animation: tumble cubic-bezier(0.25, 0.8, 0.3, 1) both;
 }
 .quiz-dialog .dialog-head {
   padding-bottom: 8px;
@@ -1217,10 +1331,7 @@ dialog a {
 }
 @keyframes tumble {
   from {
-    transform: rotateX(calc(var(--land-x) - 240deg)) rotateY(calc(var(--land-y) + 300deg));
-  }
-  72% {
-    transform: translateY(-3px) rotateX(calc(var(--land-x) + 20deg)) rotateY(calc(var(--land-y) - 26deg));
+    transform: rotateX(calc(var(--land-x) - 720deg)) rotateY(calc(var(--land-y) - 720deg));
   }
   to {
     transform: rotateX(var(--land-x)) rotateY(var(--land-y));
@@ -1378,7 +1489,7 @@ dialog a {
 .board-picker h3 { margin: 0; }
 .board-picker-preview { width: min(100%, 48vh, 370px); margin: auto; border: 4px solid #254966; border-radius: 12px; overflow: hidden; background: #254966; }
 .board-picker-preview svg { display: block; width: 100%; }
-.board-picker-caption { font-weight: 750; }
+.board-picker-caption { font-weight: 750; text-align: center; }
 .board-picker-options, .board-picker-styles { display: grid; gap: 4px; }
 .board-picker-options { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
 .board-picker-styles { grid-template-columns: repeat(2,minmax(0,1fr)); }

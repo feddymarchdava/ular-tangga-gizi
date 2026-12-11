@@ -199,6 +199,7 @@ function playNoiseBurst(
   duration: number,
   freq: number,
   gain: number,
+  q = 1.6,
 ) {
   const sampleCount = Math.max(1, Math.floor(context.sampleRate * duration));
   const buffer = context.createBuffer(1, sampleCount, context.sampleRate);
@@ -211,13 +212,40 @@ function playNoiseBurst(
   const filter = context.createBiquadFilter();
   filter.type = "bandpass";
   filter.frequency.value = freq;
-  filter.Q.value = 1.6;
+  filter.Q.value = q;
   const env = context.createGain();
   const start = context.currentTime + delay;
   env.gain.setValueAtTime(gain, start);
   env.gain.exponentialRampToValueAtTime(0.0001, start + duration);
   src.connect(filter).connect(env).connect(bus);
   src.start(start);
+}
+
+function playDiceTap(
+  context: AudioContext,
+  bus: GainNode,
+  delay: number,
+  strength: number,
+) {
+  const noiseFreq = 1800 + Math.random() * 1700;
+  const bodyFreq = 800 + Math.random() * 600;
+  const noiseDuration = 0.015 + Math.random() * 0.007;
+  const bodyDuration = 0.02 + Math.random() * 0.008;
+  playNoiseBurst(context, bus, delay, noiseDuration, noiseFreq, 0.105 * strength, 2.1);
+
+  const start = context.currentTime + delay;
+  const stop = start + bodyDuration;
+  const osc = context.createOscillator();
+  const env = context.createGain();
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(bodyFreq, start);
+  osc.frequency.exponentialRampToValueAtTime(bodyFreq * 0.68, stop);
+  env.gain.setValueAtTime(0.0001, start);
+  env.gain.exponentialRampToValueAtTime(0.13 * strength, start + 0.002);
+  env.gain.exponentialRampToValueAtTime(0.0001, stop);
+  osc.connect(env).connect(bus);
+  osc.start(start);
+  osc.stop(stop + 0.005);
 }
 
 function scheduleSfx(context: AudioContext, bus: GainNode, kind: SfxKind) {
@@ -232,33 +260,19 @@ function scheduleSfx(context: AudioContext, bus: GainNode, kind: SfxKind) {
       });
       break;
     case "roll":
-      playNoiseBurst(context, bus, 0, 0.06, 1200, 0.28);
-      playTone(context, bus, {
-        type: "triangle",
-        from: 340,
-        to: 240,
-        delay: 0.02,
-        duration: 0.06,
-        gain: 0.22,
-      });
-      playNoiseBurst(context, bus, 0.08, 0.06, 1500, 0.28);
-      playTone(context, bus, {
-        type: "triangle",
-        from: 420,
-        to: 290,
-        delay: 0.1,
-        duration: 0.06,
-        gain: 0.22,
-      });
-      playNoiseBurst(context, bus, 0.17, 0.07, 1750, 0.24);
-      playTone(context, bus, {
-        type: "sine",
-        from: 520,
-        to: 640,
-        delay: 0.19,
-        duration: 0.08,
-        gain: 0.24,
-      });
+      {
+        // Sembilan ketukan bergulir rapat, lalu dua pantulan yang makin pelan.
+        const rollingHits = [0, 0.062, 0.117, 0.184, 0.239, 0.309, 0.366, 0.432, 0.501];
+        rollingHits.forEach((time) => {
+          const jitter = (Math.random() - 0.5) * 0.006;
+          const strength = 0.82 + Math.random() * 0.18;
+          playDiceTap(context, bus, Math.max(0, time + jitter), strength);
+        });
+        [0.69, 0.855].forEach((time, index) => {
+          const jitter = (Math.random() - 0.5) * 0.012;
+          playDiceTap(context, bus, time + jitter, index === 0 ? 0.66 : 0.48);
+        });
+      }
       break;
     case "rollEnd":
       playTone(context, bus, {

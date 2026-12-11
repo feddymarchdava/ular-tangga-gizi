@@ -22,11 +22,9 @@ function leavingDockGame(): Game {
 }
 
 describe("Animasi bidak keluar dari dok", () => {
-  it("memakai durasi geser 350–450ms untuk semua kecepatan", () => {
+  it("memakai durasi geser sekitar 1100ms untuk semua kecepatan", () => {
     for (const speed of ["slow", "medium", "fast"] as const) {
-      const ms = dockExitDuration(false, speed);
-      expect(ms).toBeGreaterThanOrEqual(350);
-      expect(ms).toBeLessThanOrEqual(450);
+      expect(dockExitDuration(false, speed)).toBe(1100);
     }
   });
 
@@ -52,5 +50,19 @@ describe("Animasi bidak keluar dari dok", () => {
     };
     expect(delayFor(walking, false, "medium")).toBe(220);
     expect(delayFor(walking, true, "medium")).toBe(80);
+  });
+});
+
+describe("Durasi kocokan dadu", () => {
+  it("memakai tempo 1000ms untuk semua pilihan kecepatan", () => {
+    const g = { ...start("solo", 0, [player]), phase: "roll" } as Game;
+    for (const speed of ["slow", "medium", "fast"] as const) {
+      expect(delayFor(g, false, speed)).toBe(1000);
+    }
+  });
+
+  it("memendekkan fase lemparan saat pengguna memilih kurangi gerakan", () => {
+    const g = { ...start("solo", 0, [player]), phase: "roll" } as Game;
+    expect(delayFor(g, true, "medium")).toBe(110);
   });
 });

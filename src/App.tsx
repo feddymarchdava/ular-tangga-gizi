@@ -3,6 +3,7 @@ import { useReducedMotion } from "motion/react";
 import Home from "./components/Home";
 import { useInstallApp } from "./useInstallApp";
 import { Setup } from "./components/Setup";
+import { hasHiddenRulesGuide, RulesGuideModal } from "./components/RulesGuideModal";
 import { Quiz } from "./components/Quiz";
 import { Board, delayFor } from "./components/Board";
 import { Dialog } from "./components/Dialog";
@@ -29,10 +30,19 @@ import {
   type Mode,
   type MovementSpeed,
   type Game,
+  type GameRules,
+  type Player,
   type Action,
 } from "./engine/game";
 import bank from "./data/questions/gizi-v1.json";
 import { playSfx, syncMusic, syncSfx, type SfxKind } from "./audio";
+
+type PendingLocalGame = {
+  mode: Mode;
+  map: number;
+  players: Player[];
+  rules: GameRules;
+};
 
 // Opposite faces of a standard die add up to seven.
 const dieFaces = [
@@ -70,6 +80,8 @@ function Dice({ value, rollMs, paused }: { value: number; rollMs: number; paused
     </span>
   );
 }
+
+const DICE_ROLL_ANIMATION_MS = 1000;
 function playTurn(
   g: Game,
   reduced: boolean,
@@ -116,12 +128,15 @@ export default function App() {
     [onlineRoom, setOnlineRoom] = useState<OnlineRoom | null>(null),
     [showSettings, setShowSettings] = useState(false),
     [confirm, setConfirm] = useState<"home" | "restart" | null>(null),
+    [pendingGame, setPendingGame] = useState<PendingLocalGame | null>(null),
+    [showRulesGuide, setShowRulesGuide] = useState(false),
     [history, setHistory] = useState(loadHistory);
   const { prefs, updatePref, toggleAllAudio } = usePreferences();
   const reduced = Boolean(useReducedMotion());
   const recordedVictory = useRef(false);
   const previousPhase = useRef<Game["phase"] | undefined>(undefined);
   const previousPlayerPos = useRef<number | null>(null);
+  const rulesGuideRoom = useRef<string | null>(null);
   const sfxRef = useRef({ enabled: prefs.sfx, volume: prefs.sfxVolume / 100 });
   sfxRef.current = { enabled: prefs.sfx, volume: prefs.sfxVolume / 100 };
   const player = g?.players[g.turn];
@@ -130,6 +145,7 @@ export default function App() {
     void dispatchRoomAction(onlineSession.code, onlineSession.playerId, action, onlineSession.hostId).catch((error) => console.warn("Aksi online gagal disinkronkan.", error));
   }, [localAct, onlineSession]);
   const enterOnlineGame = useCallback((session: OnlineSession, room: OnlineRoom) => {
+    rulesGuideRoom.current = null;
     setOnlineSession(session);
     setOnlineRoom(room);
     if (room.game) useGame.setState({ game: room.game });
@@ -145,24 +161,26 @@ export default function App() {
     });
     return () => { stopPresence(); stopRoom(); };
   }, [onlineSession]);
-  // Posisi tiap slot dok tunggu dalam koordinat papan (viewBox 0–1000), diukur
-  // dari DOM agar animasi keluar dok benar-benar berangkat dari slot aslinya.
+  useEffect(() => {
+    if (!onlineSession || onlineRoom?.status !== "playing" || !onlineRoom.game) return;
+    if (rulesGuideRoom.current === onlineSession.code) return;
+    rulesGuideRoom.current = onlineSession.code;
+    if (!hasHiddenRulesGuide()) setShowRulesGuide(true);
+  }, [onlineSession, onlineRoom?.status, onlineRoom?.game]);
+  // Titik slot tray di koordinat layar. Nilainya tetap tersimpan setelah pion
+  // meninggalkan tray sehingga portal bisa mulai dari posisi slot yang sama.
   const dockRects = useRef<Record<number, { x: number; y: number }>>({});
   useLayoutEffect(() => {
     const svg = document.querySelector<SVGSVGElement>("svg.board");
     if (!svg) return;
-    const box = svg.getBoundingClientRect();
-    if (!box.width || !box.height) return;
-    const sx = 1000 / box.width,
-      sy = 1000 / box.height;
     document
       .querySelectorAll<HTMLElement>("[data-dock-player]")
       .forEach((el) => {
         const index = Number(el.dataset.dockPlayer);
         const r = el.getBoundingClientRect();
         dockRects.current[index] = {
-          x: (r.left + r.width / 2 - box.left) * sx,
-          y: (r.top + r.height / 2 - box.top) * sy,
+          x: r.left + r.width / 2,
+          y: r.top + r.height / 2,
         };
       });
   });
@@ -370,6 +388,24 @@ export default function App() {
     </div>
   );
 
+  function startSetupGame(map: number, players: Player[], rules: GameRules) {
+    if (!mode) return;
+    const next: PendingLocalGame = { mode, map, players, rules };
+    if (hasHiddenRulesGuide()) {
+      begin(next.mode, next.map, next.players, next.rules);
+      return;
+    }
+    setPendingGame(next);
+    setShowRulesGuide(true);
+  }
+
+  function closeRulesGuide() {
+    setShowRulesGuide(false);
+    if (!pendingGame) return;
+    begin(pendingGame.mode, pendingGame.map, pendingGame.players, pendingGame.rules);
+    setPendingGame(null);
+  }
+
   if (!g || !player)
     return (
       <>
@@ -425,10 +461,18 @@ export default function App() {
               updatePref("quizEnabled", v);
             }}
             onSfx={triggerClick}
+            onStart={startSetupGame}
             close={() => {
               triggerClick();
               setMode(null);
             }}
+          />
+        )}
+        {showRulesGuide && pendingGame && (
+          <RulesGuideModal
+            rules={pendingGame.rules}
+            onClose={closeRulesGuide}
+            onSfx={triggerClick}
           />
         )}
         {showSettings && (
@@ -506,7 +550,7 @@ export default function App() {
       </span>
     );
     const die = isTurn && <Dice value={game.die} paused={game.paused}
-      rollMs={game.phase === "roll" ? delayFor(game, reduced, prefs.speed) : 0} />;
+      rollMs={game.phase === "roll" ? DICE_ROLL_ANIMATION_MS : 0} />;
     const box = (
       <div className="pod-box">
         {isTurn ? (
@@ -877,6 +921,13 @@ export default function App() {
             Beranda
           </button>
         </Dialog>
+      )}
+      {showRulesGuide && (
+        <RulesGuideModal
+          rules={g.rules}
+          onClose={closeRulesGuide}
+          onSfx={triggerClick}
+        />
       )}
     </main>
   );
